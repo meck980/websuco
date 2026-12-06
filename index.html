@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý sự cố giao thông</title>
+  <style>
+    :root {
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --warning: #d97706;
+      --success: #16a34a;
+      --dark: #1e293b;
+      --border: #e2e8f0;
+      --background: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: var(--background);
+      color: #1e293b;
+    }
+
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    header h1 { margin: 0; font-size: 22px; }
+
+    nav {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    nav button {
+      border: 0;
+      border-radius: 6px;
+      padding: 9px 12px;
+      background: transparent;
+      color: white;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    nav button.active,
+    nav button:hover { background: #334155; }
+
+    main {
+      max-width: 1100px;
+      margin: 24px auto;
+      padding: 0 16px 32px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    .card b { display: block; margin-top: 8px; font-size: 28px; }
+
+    .card.total { border-left: 5px solid var(--primary); }
+    .card.pending { border-left: 5px solid var(--danger); }
+    .card.processing { border-left: 5px solid var(--warning); }
+    .card.done { border-left: 5px solid var(--success); }
+
+    .panel {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    th { background: #f8fafc; }
+
+    .status {
+      display: inline-block;
+      border-radius: 20px;
+      padding: 5px 9px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .status.pending { background: #fee2e2; color: #991b1b; }
+    .status.processing { background: #fef3c7; color: #92400e; }
+    .status.done { background: #dcfce7; color: #166534; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 11px;
+      font-size: 15px;
+    }
+
+    textarea { min-height: 100px; resize: vertical; }
+
+    .submit-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 7px;
+      padding: 12px;
+      background: var(--primary);
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .success {
+      display: none;
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: 7px;
+      background: #dcfce7;
+      color: #166534;
+      text-align: center;
+    }
+
+    .filter {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .filter input { max-width: 320px; }
+
+    @media (max-width: 760px) {
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .cards { grid-template-columns: 1fr 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .full { grid-column: auto; }
+
+      .panel { overflow-x: auto; }
+      table { min-width: 700px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🚦 Quản lý giao thông</h1>
+    <nav>
+      <button class="active" data-page="dashboard">Tổng hợp</button>
+      <button data-page="create">Nhập sự cố</button>
+      <button data-page="pending">Chưa xử lý</button>
+      <button data-page="processing">Đang xử lý</button>
+      <button data-page="done">Đã xử lý</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Trang tổng hợp -->
+    <section class="page active" id="dashboard">
+      <div class="cards">
+        <div class="card total">Tổng sự cố<b id="totalCount">4</b></div>
+        <div class="card pending">Chưa xử lý<b id="pendingCount">1</b></div>
+        <div class="card processing">Đang xử lý<b id="processingCount">2</b></div>
+        <div class="card done">Đã xử lý<b id="doneCount">1</b></div>
+      </div>
+
+      <div class="panel">
+        <h2>Tất cả sự cố</h2>
+        <div id="allTable"></div>
+      </div>
+    </section>
+
+    <!-- Trang nhập sự cố -->
+    <section class="page" id="create">
+      <div class="panel">
+        <h2>Nhập sự cố giao thông</h2>
+        <form id="incidentForm">
+          <div class="form-grid">
+            <div>
+              <label>Loại sự cố</label>
+              <select id="type" required>
+                <option value="">-- Chọn loại sự cố --</option>
+                <option>Tai nạn giao thông</option>
+                <option>Xe hỏng</option>
+                <option>Đường ngập</option>
+                <option>Tắc đường</option>
+                <option>Đèn tín hiệu hỏng</option>
+                <option>Khác</option>
+              </select>
+            </div>
+
+            <div>
+              <label>Mức độ</label>
+              <select id="severity" required>
+                <option value="">-- Chọn mức độ --</option>
+                <option>Nhẹ</option>
+                <option>Trung bình</option>
+                <option>Nghiêm trọng</option>
+              </select>
+            </div>
+
+            <div class="full">
+              <label>Địa điểm</label>
+              <input id="location" type="text" required placeholder="Ví dụ: Ngã tư Lê Hồng Phong - Nguyễn Văn Cừ" />
+            </div>
+
+            <div>
+              <label>Người báo cáo</label>
+              <input id="reporter" type="text" placeholder="Họ và tên" />
+            </div>
+
+            <div>
+              <label>Số điện thoại</label>
+              <input id="phone" type="tel" placeholder="Số liên hệ" />
+            </div>
+
+            <div class="full">
+              <label>Mô tả</label>
+              <textarea id="description" required placeholder="Mô tả tình trạng sự cố..."></textarea>
+            </div>
+
+            <div class="full">
+              <button class="submit-btn" type="submit">Thêm sự cố</button>
+              <div class="success" id="successMessage">Thêm sự cố thành công!</div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Các trang theo trạng thái -->
+    <section class="page" id="pending">
+      <div class="panel">
+        <h2>Sự cố chưa xử lý</h2>
+        <div id="pendingTable"></div>
+      </div>
+    </section>
+
+    <section class="page" id="processing">
+      <div class="panel">
+        <h2>Sự cố đang xử lý</h2>
+        <div id="processingTable"></div>
+      </div>
+    </section>
+
+    <section class="page" id="done">
+      <div class="panel">
+        <h2>Sự cố đã xử lý</h2>
+        <div id="doneTable"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let incidents = [
+      { id: 1, type: "Tai nạn giao thông", location: "Ngã tư Nguyễn Trãi - Trần Phú", severity: "Nghiêm trọng", status: "processing", time: "06/12/2026 08:30" },
+      { id: 2, type: "Đường ngập", location: "Đường Bàu Cát, quận Tân Bình", severity: "Trung bình", status: "pending", time: "06/12/2026 09:10" },
+      { id: 3, type: "Đèn tín hiệu hỏng", location: "Ngã tư Hàng Xanh", severity: "Nhẹ", status: "processing", time: "06/12/2026 09:25" },
+      { id: 4, type: "Xe hỏng", location: "Cầu Sài Gòn", severity: "Nhẹ", status: "done", time: "06/12/2026 07:45" }
+    ];
+
+    function statusLabel(status) {
+      const labels = {
+        pending: ["pending", "Chưa xử lý"],
+        processing: ["processing", "Đang xử lý"],
+        done: ["done", "Đã xử lý"]
+      };
+      return labels[status];
+    }
+
+    function renderTable(containerId, data) {
+      const container = document.getElementById(containerId);
+
+      if (!data.length) {
+        container.innerHTML = "<p>Không có sự cố.</p>";
+        return;
+      }
+
+      let rows = data.map(item => {
+        const label = statusLabel(item.status);
+        return `
+          <tr>
+            <td>#${item.id}</td>
+            <td>${item.type}</td>
+            <td>${item.location}</td>
+            <td>${item.severity}</td>
+            <td><span class="status ${label[0]}">${label[1]}</span></td>
+            <td>${item.time}</td>
+          </tr>
+        `;
+      }).join("");
+
+      container.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Mã</th>
+              <th>Loại sự cố</th>
+              <th>Địa điểm</th>
+              <th>Mức độ</th>
+              <th>Trạng thái</th>
+              <th>Thời gian</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderAll() {
+      renderTable("allTable", incidents);
+      renderTable("pendingTable", incidents.filter(i => i.status === "pending"));
+      renderTable("processingTable", incidents.filter(i => i.status === "processing"));
+      renderTable("doneTable", incidents.filter(i => i.status === "done"));
+
+      document.getElementById("totalCount").textContent = incidents.length;
+      document.getElementById("pendingCount").textContent = incidents.filter(i => i.status === "pending").length;
+      document.getElementById("processingCount").textContent = incidents.filter(i => i.status === "processing").length;
+      document.getElementById("doneCount").textContent = incidents.filter(i => i.status === "done").length;
+    }
+
+    document.querySelectorAll("nav button").forEach(button => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+
+        button.classList.add("active");
+        document.getElementById(button.dataset.page).classList.add("active");
+      });
+    });
+
+    document.getElementById("incidentForm").addEventListener("submit", event => {
+      event.preventDefault();
+
+      const now = new Date();
+      const time = now.toLocaleString("vi-VN");
+
+      incidents.unshift({
+        id: incidents.length + 1,
+        type: document.getElementById("type").value,
+        location: document.getElementById("location").value,
+        severity: document.getElementById("severity").value,
+        status: "pending",
+        time
+      });
+
+      event.target.reset();
+      renderAll();
+
+      const message = document.getElementById("successMessage");
+      message.style.display = "block";
+      setTimeout(() => message.style.display = "none", 2500);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
