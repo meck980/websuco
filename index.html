@@ -749,7 +749,26 @@
           </div>
           <div class="incident-actions">
             ${statusBadge(item.status)}
-            ${completed ? "" : `<button class="button button-success button-small" data-finish-id="${escapeHTML(item.id)}">✓ Kết thúc sự cố</button>`}
+            container.querySelectorAll("[data-cancel-id]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const record = incidents.find(item => item.id === button.dataset.cancelId);
+    if (!record) return;
+
+    if (!confirm(`Bạn có chắc muốn xóa hoàn toàn sự cố "${record.route} · ${record.km}" không?\nThao tác này không thể hoàn tác.`)) {
+      return;
+    }
+
+    button.disabled = true;
+    try {
+      await incidentsCollection.doc(record.id).delete();
+      showToast("Đã xóa hoàn toàn sự cố.");
+    } catch (error) {
+      console.error(error);
+      showConnectionError("Không thể xóa sự cố. Kiểm tra kết nối và Firestore Rules.");
+      button.disabled = false;
+    }
+  });
+});
           </div>
         </div>
 
@@ -851,6 +870,27 @@
           }
         });
       });
+      container.querySelectorAll("[data-cancel-id]").forEach(button => {
+  button.addEventListener("click", async () => {
+    const record = incidents.find(item => item.id === button.dataset.cancelId);
+    if (!record) return;
+
+    if (!confirm(`Bạn có chắc muốn xóa hoàn toàn sự cố "${record.route} · ${record.km}" không?\nThao tác này không thể hoàn tác.`)) {
+      return;
+    }
+
+    button.disabled = true;
+
+    try {
+      await incidentsCollection.doc(record.id).delete();
+      showToast("Đã xóa hoàn toàn sự cố.");
+    } catch (error) {
+      console.error(error);
+      showConnectionError("Không thể xóa sự cố.");
+      button.disabled = false;
+    }
+  });
+});
     }
 
     async function finishIncident(record) {
