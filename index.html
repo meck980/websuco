@@ -497,6 +497,13 @@
       element.hidden = !message;
     }
 
+    function localDateISO(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     function formatDate(value) {
       if (!value) return "—";
       const date = new Date(value + "T00:00:00");
@@ -639,10 +646,56 @@
           <form class="setting-add" id="sheet-webhook-form">
             <input id="sheet-webhook-input" type="url" value="${escapeHTML(settings.sheetWebhookUrl || "")}"
               placeholder="https://script.google.com/macros/s/.../exec">
+            <button class="button button-secondary button-small" type="button" id="sheet-test-button">Kiểm tra</button>
             <button class="button button-primary button-small" type="submit">Lưu URL</button>
           </form>
         </section>
       `);
+
+      document.getElementById("sheet-test-button").addEventListener("click", async () => {
+        const url = document.getElementById("sheet-webhook-input").value.trim();
+        if (!url) {
+          showToast("Hãy nhập URL Apps Script trước.");
+          return;
+        }
+        const btn = document.getElementById("sheet-test-button");
+        btn.disabled = true;
+        btn.textContent = "Đang thử...";
+        if (url.endsWith("/dev")) {
+          showConnectionError("Bạn đang dùng link /dev (chỉ để thử nghiệm). Hãy dùng link /exec trong phần Triển khai.");
+          btn.disabled = false;
+          btn.textContent = "Kiểm tra";
+          return;
+        }
+        try {
+          const response = await fetch(url, { method: "GET", redirect: "follow" });
+          const text = await response.text();
+          let json = null;
+          try { json = JSON.parse(text); } catch (_) {}
+          if (!response.ok || !json || json.ok !== true) {
+            throw new Error("Apps Script chưa phản hồi đúng JSON. Kiểm tra quyền truy cập 'Bất kỳ ai (Anyone)' và URL kết thúc bằng /exec.");
+          }
+          showConnectionError("");
+          showToast(`Kết nối Google Sheets thành công (${json.sheet || "OK"})!`);
+        } catch (err) {
+          // Khi mở file HTML trực tiếp từ máy (file://), trình duyệt chặn đọc phản hồi redirect của Apps Script (Failed to fetch)
+          if (err && err.name === "TypeError") {
+            try {
+              await fetch(url, { method: "GET", mode: "no-cors", redirect: "follow" });
+              showConnectionError("");
+              showToast("Đã gửi kiểm tra tới Apps Script (chế độ file cục bộ). Hãy bấm Lưu URL rồi thử kết thúc 1 sự cố.");
+              return;
+            } catch (err2) {
+              console.error("Test Google Sheets no-cors:", err2);
+            }
+          }
+          console.error("Test Google Sheets:", err);
+          showConnectionError("Không kết nối được Apps Script: " + (err.message || "Kiểm tra lại URL /exec và quyền 'Bất kỳ ai (Anyone)'."));
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Kiểm tra";
+        }
+      });
 
       document.getElementById("sheet-webhook-form").addEventListener("submit", async event => {
         event.preventDefault();
@@ -703,7 +756,8 @@
         });
       }
 
-      const totals = months.map(month => incidents.filter(item => {
+      const activeOrDone = incidents.filter(item => item.status !== "cancelled");
+      const totals = months.map(month => activeOrDone.filter(item => {
         const date = new Date((item.date || "") + "T00:00:00");
         return date.getFullYear() === month.year && date.getMonth() === month.month;
       }).length);
@@ -721,11 +775,12 @@
     }
 
     function renderDashboard() {
-      const openCount = incidents.filter(item => item.status === "open").length;
-      const progressCount = incidents.filter(item => item.status === "progress").length;
-      const doneCount = incidents.filter(item => item.status === "done").length;
+      const visibleIncidents = incidents.filter(item => item.status !== "cancelled");
+      const openCount = visibleIncidents.filter(item => item.status === "open").length;
+      const progressCount = visibleIncidents.filter(item => item.status === "progress").length;
+      const doneCount = visibleIncidents.filter(item => item.status === "done").length;
 
-      document.getElementById("stat-total").textContent = incidents.length;
+      document.getElementById("stat-total").textContent = visibleIncidents.length;
       document.getElementById("stat-open").textContent = openCount;
       document.getElementById("stat-progress").textContent = progressCount;
       document.getElementById("stat-done").textContent = doneCount;
@@ -968,7 +1023,7 @@ async function cancelIncident(record, button = null) {
       container.querySelectorAll("[data-finish-id]").forEach(button => {
         button.addEventListener("click", async () => {
           const record = incidents.find(item => item.id === button.dataset.finishId);
-          if (record) await finishIncident(record);
+          if (record) await finishIncident(record, button);
         });
       });
 
@@ -1045,19 +1100,44 @@ async function cancelIncident(record, button = null) {
         photoUrl: record.photoUrl || ""
       };
 
-      await fetch(webhookUrl, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      return true;
+      try {
+        const response = await fetch(webhookUrl, {
+          method: "POST",
+          redirect: "follow",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        const text = await response.text();
+        let result = null;
+        try { result = JSON.parse(text); } catch (_) {}
+        if (!response.ok || !result || result.ok !== true) {
+          throw new Error((result && result.error) || "Apps Script không trả về kết quả hợp lệ. Kiểm tra quyền 'Bất kỳ ai (Anyone)' và triển khai lại.");
+        }
+        return true;
+      } catch (err) {
+        if (err && err.name === "TypeError") {
+          await fetch(webhookUrl, {
+            method: "POST",
+            mode: "no-cors",
+            redirect: "follow",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify(payload)
+          });
+          return true;
+        }
+        throw err;
+      }
     }
 
-    async function finishIncident(record) {
+    async function finishIncident(record, button = null) {
       const now = new Date();
-      const endDate = record.endDate || now.toISOString().slice(0,10);
+      const endDate = record.endDate || localDateISO(now);
       const endTime = record.endTime || now.toTimeString().slice(0,5);
+
+      if (button) {
+        button.disabled = true;
+        button.textContent = "Đang xử lý...";
+      }
 
       try {
         await updateIncident(record.id, {
@@ -1072,10 +1152,11 @@ async function cancelIncident(record, button = null) {
           pushedToSheet = await pushIncidentToGoogleSheet(record, endDate, endTime);
         } catch (sheetError) {
           console.error("Lỗi đẩy dữ liệu sang Google Sheets:", sheetError);
-          showToast("Đã kết thúc sự cố, nhưng chưa đẩy được sang Google Sheets.");
+          showConnectionError("Đã kết thúc sự cố trên web, nhưng lỗi đẩy sang Google Sheets: " + (sheetError.message || "Không xác định"));
           return;
         }
 
+        showConnectionError("");
         showToast(
           pushedToSheet
             ? "Đã kết thúc và đẩy dữ liệu sang Google Sheets."
@@ -1084,6 +1165,11 @@ async function cancelIncident(record, button = null) {
       } catch (error) {
         console.error(error);
         showConnectionError("Không thể kết thúc sự cố. Kiểm tra kết nối và Firestore Rules.");
+      } finally {
+        if (button && button.isConnected) {
+          button.disabled = false;
+          button.textContent = "✓ Kết thúc sự cố";
+        }
       }
     }
 
@@ -1297,7 +1383,7 @@ async function cancelIncident(record, button = null) {
         document.getElementById("photo-preview").removeAttribute("src");
         document.getElementById("photo-preview").hidden = true;
         document.getElementById("remove-photo").hidden = true;
-        document.getElementById("date").value = new Date().toISOString().slice(0,10);
+        document.getElementById("date").value = localDateISO();
       },0);
     });
 
@@ -1352,7 +1438,7 @@ async function cancelIncident(record, button = null) {
 
         await incidentsCollection.doc(record.id).set(record);
         form.reset();
-        document.getElementById("date").value = new Date().toISOString().slice(0,10);
+        document.getElementById("date").value = localDateISO();
         navigate("active");
         showToast("Đã tạo và đồng bộ sự cố.");
       } catch (error) {
@@ -1382,7 +1468,7 @@ async function cancelIncident(record, button = null) {
       const email = user.email || "Người dùng";
       document.getElementById("user-name").textContent = email;
       document.getElementById("user-avatar").textContent = email.slice(0,1).toUpperCase();
-      document.getElementById("date").value = new Date().toISOString().slice(0,10);
+      document.getElementById("date").value = localDateISO();
       subscribeToFirestore();
     });
   </script>
