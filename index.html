@@ -9,6 +9,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <style>
     :root {
@@ -222,6 +223,48 @@
     .toast.show { opacity:1; transform:translateY(0); }
     .error-banner { margin-bottom:14px; padding:11px 13px; border-radius:8px; color:#9c3030; background:var(--red-soft); font-size:12px; }
 
+    .handover-paper {
+      background:#fff; border:1px solid #d7dde7; border-radius:8px; padding:26px 28px;
+      box-shadow:var(--shadow); color:#111; font-family:"Times New Roman",Times,serif;
+    }
+    .ho-doc-header { display:flex; justify-content:space-between; gap:16px; text-align:center; font-size:12px; line-height:1.45; }
+    .ho-doc-header .ho-org { font-weight:700; text-transform:uppercase; }
+    .ho-doc-title { text-align:center; margin:14px 0 10px; }
+    .ho-doc-title h2 { font-size:16px; font-weight:700; text-transform:uppercase; margin:0 0 4px; }
+    .ho-doc-title .ho-shift-line { font-size:13px; }
+    .ho-doc-meta { font-size:13px; margin:8px 0 12px; line-height:1.5; }
+    .ho-doc-meta .ho-station { font-weight:700; margin-left:48px; }
+    .ho-sec-head { display:flex; align-items:center; justify-content:space-between; margin:14px 0 6px; font-size:13px; font-weight:700; }
+    .ho-table { width:100%; border-collapse:collapse; margin-bottom:10px; font-size:12px; }
+    .ho-table th, .ho-table td { border:1px solid #222; padding:5px 6px; vertical-align:middle; }
+    .ho-table th { background:#dcdcdc; text-align:center; font-weight:700; }
+    .ho-table td.tt-col { width:36px; text-align:center; }
+    .ho-table td.act-col { width:34px; text-align:center; border-color:#222; }
+    .ho-cell-input {
+      width:100%; border:0; background:transparent; outline:none;
+      font:inherit; color:#111; padding:2px 3px;
+    }
+    .ho-cell-input:focus { background:#f3f7ff; }
+    .ho-del-row { border:0; background:transparent; color:#b42323; font-size:14px; font-weight:700; padding:0 4px; }
+    .ho-antt { display:flex; align-items:center; gap:8px; margin:14px 0 10px; font-size:13px; }
+    .ho-antt input { flex:1; border:0; border-bottom:1px dotted #666; outline:none; font:inherit; padding:2px 4px; }
+    .ho-confirm-line { font-style:italic; font-size:13px; margin:10px 0 8px; }
+    .ho-sign-table { width:100%; border-collapse:collapse; font-size:12px; }
+    .ho-sign-table td { width:33.33%; border:1px solid #222; text-align:center; vertical-align:top; padding:8px 10px; height:105px; }
+    .ho-sign-title { font-weight:700; }
+    .ho-sign-sub { font-style:italic; font-size:11px; margin-bottom:36px; }
+    .ho-sign-input { width:90%; border:0; border-bottom:1px dotted #999; background:transparent; text-align:center; text-align-last:center; font:inherit; font-weight:700; outline:none; cursor:pointer; }
+    @media print {
+      body { background:#fff; }
+      .sidebar, .topbar, .no-print, #auth-screen, .toast, .error-banner { display:none !important; }
+      .main { margin-left:0 !important; }
+      .content { max-width:100%; padding:0 !important; }
+      .handover-paper { border:0; box-shadow:none; padding:0; }
+      .ho-table th.act-col, .ho-table td.act-col { display:none !important; }
+      .ho-table th { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .ho-sign-input { appearance:none; -webkit-appearance:none; border-bottom:0; }
+    }
+
     @media(max-width:1050px) {
       .stats-grid { grid-template-columns:repeat(2,1fr); }
       .incident-fields { grid-template-columns:repeat(3,minmax(100px,1fr)); }
@@ -292,6 +335,7 @@
         <button data-page="add"><span class="nav-icon">＋</span><span class="nav-text">Nhập sự cố</span></button>
         <button data-page="active"><span class="nav-icon">◷</span><span class="nav-text">Sự cố đang diễn ra</span></button>
         <button data-page="completed"><span class="nav-icon">✓</span><span class="nav-text">Sự cố đã hoàn thành</span></button>
+        <button data-page="handover"><span class="nav-icon">📋</span><span class="nav-text">Báo cáo giao ca</span></button>
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">Cài đặt</span></button>
@@ -408,6 +452,152 @@
           <div class="empty-state" id="completed-empty" hidden>Chưa có sự cố nào hoàn thành.</div>
         </section>
 
+        <section class="page" id="page-handover">
+          <div class="page-heading no-print">
+            <div><h1>Báo cáo giao ca</h1><p class="subtitle">Mẫu Nhật ký giao nhận ca &amp; vận hành chuẩn, tự động điền sự cố trong ca.</p></div>
+            <div class="toolbar" style="width:auto;flex-wrap:wrap">
+              <input class="field-input" style="height:36px" type="date" id="handover-date" aria-label="Ngày trực">
+              <select class="filter-select" id="handover-shift" aria-label="Ca trực">
+                <option value="ca1">Ca 1 (06:00 – 14:00)</option>
+                <option value="ca2">Ca 2 (14:00 – 22:00)</option>
+                <option value="ca3">Ca 3 (22:00 – 06:00)</option>
+              </select>
+              <button class="button button-secondary" type="button" id="handover-copy-btn">Sao chép văn bản</button>
+              <button class="button button-secondary" type="button" id="handover-print-btn">In / Xuất PDF</button>
+              <button class="button button-success" type="button" id="handover-excel-btn">Xuất Excel (.xlsx)</button>
+              <button class="button button-primary" type="button" id="handover-save-btn">Lưu giao ca</button>
+            </div>
+          </div>
+
+          <div class="handover-paper" id="handover-paper">
+            <div class="ho-doc-header">
+              <div>
+                <div class="ho-org">TRUNG TÂM KỸ THUẬT VÀ CÔNG NGHỆ ĐƯỜNG BỘ PHÍA BẮC</div>
+                <div class="ho-org">TMC QUỐC LỘ 45 - NGHI SƠN - DIỄN CHÂU</div>
+              </div>
+              <div>
+                <div class="ho-org">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                <div><strong>Độc lập - Tự do - Hạnh phúc</strong></div>
+              </div>
+            </div>
+
+            <div class="ho-doc-title">
+              <h2 id="ho-title-date">NHẬT KÝ GIAO NHẬN CA &amp; VẬN HÀNH NGÀY 00/00/0000</h2>
+              <div class="ho-shift-line" id="ho-title-shift">Ca 3 Từ 22:00 đến 06:00 ngày hôm sau</div>
+            </div>
+
+            <div class="ho-doc-meta">
+              <div class="ho-station">TMC VẠN THIỆN</div>
+              <div><strong>Nội dung: Thống nhất giao nhận công việc trong ca trực như sau:</strong></div>
+            </div>
+
+            <div class="ho-sec-head">
+              <span>I) Tổng số thiết bị đang mất kết nối Trong ca:</span>
+              <button class="button button-secondary button-small no-print" type="button" data-ho-add="devices">+ Thêm dòng</button>
+            </div>
+            <table class="ho-table">
+              <thead>
+                <tr>
+                  <th style="width:36px">TT</th>
+                  <th>Tên thiết bị</th>
+                  <th>Vị trí</th>
+                  <th>Tình trạng</th>
+                  <th style="width:95px">Thời gian</th>
+                  <th>Cách khắc phục</th>
+                  <th>Ghi chú</th>
+                  <th class="act-col"></th>
+                </tr>
+              </thead>
+              <tbody id="ho-body-devices"></tbody>
+            </table>
+
+            <div class="ho-sec-head">
+              <span>II) Thay đổi nội dung VMS/LCS trong ca:</span>
+              <button class="button button-secondary button-small no-print" type="button" data-ho-add="vms">+ Thêm dòng</button>
+            </div>
+            <table class="ho-table">
+              <thead>
+                <tr>
+                  <th style="width:36px">TT</th>
+                  <th>Tên biển VMS/LCS &amp; Lý trình</th>
+                  <th style="width:95px">T/G Bắt đầu</th>
+                  <th style="width:95px">T/G Kết thúc</th>
+                  <th>Nội Dung bảng tin thay đổi trong ca</th>
+                  <th class="act-col"></th>
+                </tr>
+              </thead>
+              <tbody id="ho-body-vms"></tbody>
+            </table>
+
+            <div class="ho-sec-head">
+              <span>III) Tổng số Phiếu sự cố trong ca:</span>
+              <button class="button button-secondary button-small no-print" type="button" data-ho-add="shiftIncidents">+ Thêm dòng</button>
+            </div>
+            <table class="ho-table">
+              <thead>
+                <tr>
+                  <th style="width:36px">TT</th>
+                  <th>Loại sự cố</th>
+                  <th>Vị trí</th>
+                  <th style="width:85px">Thời gian</th>
+                  <th>Tình trạng xử lý</th>
+                  <th>Tình trạng sao lưu</th>
+                  <th>Đơn vị phối hợp</th>
+                  <th class="act-col"></th>
+                </tr>
+              </thead>
+              <tbody id="ho-body-shift"></tbody>
+            </table>
+
+            <div class="ho-sec-head">
+              <span>IV) Bàn giao công việc tồn đọng sang ca:</span>
+              <button class="button button-secondary button-small no-print" type="button" data-ho-add="pendingIncidents">+ Thêm dòng</button>
+            </div>
+            <table class="ho-table">
+              <thead>
+                <tr>
+                  <th style="width:36px">TT</th>
+                  <th>Loại sự cố</th>
+                  <th>Vị trí</th>
+                  <th style="width:85px">Thời gian</th>
+                  <th>Tình trạng xử lý</th>
+                  <th>Tình trạng sao lưu</th>
+                  <th>Đơn vị phối hợp</th>
+                  <th class="act-col"></th>
+                </tr>
+              </thead>
+              <tbody id="ho-body-pending"></tbody>
+            </table>
+
+            <div class="ho-antt">
+              <label for="ho-antt-input"><strong>a) Tình trạng ANTT - PCCC - vệ sinh tại Trạm TMC:</strong></label>
+              <input id="ho-antt-input" value="Đảm bảo">
+            </div>
+
+            <div class="ho-confirm-line">Hai bên cùng nhau thống nhất và xác nhận giao ca:</div>
+
+            <table class="ho-sign-table">
+              <tr>
+                <td>
+                  <div class="ho-sign-title">Người ghi nhật ký</div>
+                  <div class="ho-sign-sub">(ký và ghi rõ họ tên)</div>
+                  <select class="ho-sign-input" id="ho-sign-logger" aria-label="Người ghi nhật ký"></select>
+                </td>
+                <td>
+                  <div class="ho-sign-title">Trưởng ca giao</div>
+                  <div class="ho-sign-sub">(ký và ghi rõ họ tên)</div>
+                  <select class="ho-sign-input" id="ho-sign-from" aria-label="Trưởng ca giao"></select>
+                </td>
+                <td>
+                  <div class="ho-sign-title">Trưởng ca nhận</div>
+                  <div class="ho-sign-sub">(ký và ghi rõ họ tên)</div>
+                  <select class="ho-sign-input" id="ho-sign-to" aria-label="Trưởng ca nhận"></select>
+                </td>
+              </tr>
+            </table>
+          </div>
+        </section>
+
         <section class="page" id="page-settings">
           <div class="page-heading"><div><h1>Cài đặt danh sách</h1><p class="subtitle">Các lựa chọn được đồng bộ cho người dùng trong cùng dự án.</p></div></div>
           <div class="settings-grid" id="settings-grid"></div>
@@ -448,6 +638,8 @@
       watchers:[],
       closers:[],
       approachUnits:[],
+      handoverStaff:[],
+      shiftLeaders:[],
       sheetWebhookUrl:""
     };
 
@@ -602,7 +794,9 @@
         ["types","Loại sự cố","Các loại sự cố có thể chọn."],
         ["watchers","Nhân viên Phát hiện & theo dõi sự cố","Nhân viên phát hiện và theo dõi sự cố."],
         ["approachUnits","Đơn vị phối hợp","Các đơn vị phối hợp xử lý tại hiện trường."],
-        ["closers","Nhân viên kết thúc sự cố","Nhân viên xác nhận kết thúc sự cố."]
+        ["closers","Nhân viên kết thúc sự cố","Nhân viên xác nhận kết thúc sự cố."],
+        ["handoverStaff","Nhân sự giao nhận ca","Danh sách chọn cho mục Người ghi nhật ký."],
+        ["shiftLeaders","Nhân sự trưởng ca","Danh sách trưởng ca dùng cho Trưởng ca giao và Trưởng ca nhận."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -643,6 +837,7 @@
             renderSettings();
             refreshFormOptions();
             renderActive();
+            renderHandover();
             showToast("Đã thêm và đồng bộ lựa chọn.");
           } catch (error) {
             settings[key] = previous;
@@ -737,6 +932,7 @@
             renderSettings();
             refreshFormOptions();
             renderActive();
+            renderHandover();
             showToast("Đã xóa và đồng bộ lựa chọn.");
           } catch (error) {
             settings[key] = previous;
@@ -1253,10 +1449,482 @@ async function cancelIncident(record, button = null) {
       bindRecordEvents(list);
     }
 
+    function createEmptyShiftState() {
+      return {
+        devices: [
+          { name:"", location:"", status:"", time:"", fix:"", note:"" },
+          { name:"", location:"", status:"", time:"", fix:"", note:"" },
+          { name:"", location:"", status:"", time:"", fix:"", note:"" }
+        ],
+        vms: [
+          { name:"", start:"", end:"", content:"" },
+          { name:"", start:"", end:"", content:"" },
+          { name:"", start:"", end:"", content:"" }
+        ],
+        shiftManual: [],
+        pendingManual: [],
+        backupStatus: {},
+        antt: "Đảm bảo",
+        logger: "",
+        fromLeader: "",
+        toLeader: ""
+      };
+    }
+
+    const handoverByShift = {
+      ca1: createEmptyShiftState(),
+      ca2: createEmptyShiftState(),
+      ca3: createEmptyShiftState()
+    };
+
+    function getCurrentShiftState() {
+      const shift = document.getElementById("handover-shift").value || "ca1";
+      return handoverByShift[shift] || handoverByShift.ca1;
+    }
+
+    function nextDateISO(dateStr) {
+      if (!dateStr) return "";
+      const d = new Date(dateStr + "T00:00:00");
+      if (Number.isNaN(d.getTime())) return "";
+      d.setDate(d.getDate() + 1);
+      return localDateISO(d);
+    }
+
+    function incidentInDateAndShift(item, dateStr, shift) {
+      if (!item.detectedTime || !item.date) return false;
+      const [h, m] = String(item.detectedTime).split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return false;
+      const mins = h * 60 + m;
+      if (shift === "ca1") return item.date === dateStr && mins >= 6 * 60 && mins < 14 * 60;
+      if (shift === "ca2") return item.date === dateStr && mins >= 14 * 60 && mins < 22 * 60;
+      if (shift === "ca3") {
+        const nextDay = nextDateISO(dateStr);
+        return (item.date === dateStr && mins >= 22 * 60) || (item.date === nextDay && mins < 6 * 60);
+      }
+      return false;
+    }
+
+    function shiftDescription(shift) {
+      if (shift === "ca1") return "Ca 1 Từ 06:00 đến 14:00";
+      if (shift === "ca2") return "Ca 2 Từ 14:00 đến 22:00";
+      return "Ca 3 Từ 22:00 đến 06:00 ngày hôm sau";
+    }
+
+    function renderEditableTable(tbodyId, rows, fields, groupKey) {
+      const tbody = document.getElementById(tbodyId);
+      const state = getCurrentShiftState();
+      tbody.innerHTML = rows.map((row, idx) => `
+        <tr>
+          <td class="tt-col">${idx + 1}</td>
+          ${fields.map(f => `
+            <td><input class="ho-cell-input" value="${escapeHTML(row[f] || "")}"
+              data-ho-group="${groupKey}" data-ho-idx="${idx}" data-ho-field="${f}"></td>
+          `).join("")}
+          <td class="act-col"><button class="ho-del-row" type="button" title="Xóa dòng" data-ho-del="${groupKey}" data-ho-idx="${idx}">×</button></td>
+        </tr>
+      `).join("");
+
+      tbody.querySelectorAll("[data-ho-group]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const grp = inp.dataset.hoGroup;
+          const idx = Number(inp.dataset.hoIdx);
+          const fld = inp.dataset.hoField;
+          if (state[grp] && state[grp][idx]) {
+            state[grp][idx][fld] = inp.value;
+          }
+        });
+      });
+
+      tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const grp = btn.dataset.hoDel;
+          const idx = Number(btn.dataset.hoIdx);
+          if (state[grp]) {
+            state[grp].splice(idx, 1);
+            renderHandover();
+          }
+        });
+      });
+    }
+
+    function renderIncidentHandoverTable(tbodyId, autoItems, manualRows, manualGroup) {
+      const tbody = document.getElementById(tbodyId);
+      const state = getCurrentShiftState();
+      const autoHTML = autoItems.map((item, idx) => `
+        <tr>
+          <td class="tt-col">${idx + 1}</td>
+          <td>${escapeHTML(item.type || "")}</td>
+          <td>${escapeHTML(item.route || "")} · ${escapeHTML(formatKmWithDirection(item.km, item.direction))}</td>
+          <td style="text-align:center">${escapeHTML(item.detectedTime || "")}</td>
+          <td>${escapeHTML(STATUS_LABELS[item.status] || item.status || "")}</td>
+          <td><input class="ho-cell-input" value="${escapeHTML(state.backupStatus[item.id] || "")}"
+            placeholder="Đã sao lưu / ..." data-ho-backup="${escapeHTML(item.id)}"></td>
+          <td>${escapeHTML(item.approachUnit || "")}</td>
+          <td class="act-col" title="Tự động từ sự cố">•</td>
+        </tr>
+      `).join("");
+
+      const offset = autoItems.length;
+      const manualHTML = manualRows.map((row, idx) => `
+        <tr>
+          <td class="tt-col">${offset + idx + 1}</td>
+          ${["type","location","time","status","backup","unit"].map(f => `
+            <td><input class="ho-cell-input" value="${escapeHTML(row[f] || "")}"
+              data-ho-group="${manualGroup}" data-ho-idx="${idx}" data-ho-field="${f}"></td>
+          `).join("")}
+          <td class="act-col"><button class="ho-del-row" type="button" title="Xóa dòng" data-ho-del="${manualGroup}" data-ho-idx="${idx}">×</button></td>
+        </tr>
+      `).join("");
+
+      const emptyRowsNeeded = Math.max(0, 3 - (autoItems.length + manualRows.length));
+      const blankHTML = Array.from({ length: emptyRowsNeeded }, (_, i) => `
+        <tr>
+          <td class="tt-col">${autoItems.length + manualRows.length + i + 1}</td>
+          <td>&nbsp;</td><td></td><td></td><td></td><td></td><td></td><td class="act-col"></td>
+        </tr>
+      `).join("");
+
+      tbody.innerHTML = autoHTML + manualHTML + blankHTML;
+
+      tbody.querySelectorAll("[data-ho-backup]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          state.backupStatus[inp.dataset.hoBackup] = inp.value;
+        });
+      });
+      tbody.querySelectorAll("[data-ho-group]").forEach(inp => {
+        inp.addEventListener("input", () => {
+          const grp = inp.dataset.hoGroup;
+          const idx = Number(inp.dataset.hoIdx);
+          const fld = inp.dataset.hoField;
+          if (state[grp] && state[grp][idx]) {
+            state[grp][idx][fld] = inp.value;
+          }
+        });
+      });
+      tbody.querySelectorAll("[data-ho-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const grp = btn.dataset.hoDel;
+          const idx = Number(btn.dataset.hoIdx);
+          if (state[grp]) {
+            state[grp].splice(idx, 1);
+            renderHandover();
+          }
+        });
+      });
+    }
+
+    function buildHandoverText(date, shift, shiftItems, pendingItems) {
+      const state = handoverByShift[shift] || handoverByShift.ca1;
+      const lines = [
+        `NHẬT KÝ GIAO NHẬN CA & VẬN HÀNH NGÀY ${formatDateVN(date)}`,
+        shiftDescription(shift),
+        `TMC VẠN THIỆN`,
+        `I) Thiết bị mất kết nối trong ca:`,
+        ...state.devices.filter(r => r.name || r.location).map((r, i) => `  ${i + 1}. ${r.name} | ${r.location} | ${r.status} | ${r.time} | ${r.fix} | ${r.note}`),
+        `II) Thay đổi nội dung VMS/LCS trong ca:`,
+        ...state.vms.filter(r => r.name || r.content).map((r, i) => `  ${i + 1}. ${r.name} (${r.start}-${r.end}): ${r.content}`),
+        `III) Tổng số Phiếu sự cố trong ca (${shiftItems.length}):`,
+        ...shiftItems.map((it, i) => `  ${i + 1}. ${it.type} | ${it.route} ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status} | ${it.approachUnit || ""}`),
+        `IV) Bàn giao công việc tồn đọng sang ca (${pendingItems.length}):`,
+        ...pendingItems.map((it, i) => `  ${i + 1}. ${it.type} | ${it.route} ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status}`),
+        `a) Tình trạng ANTT - PCCC - vệ sinh tại Trạm TMC: ${state.antt || "Đảm bảo"}`,
+        `Người ghi nhật ký: ${state.logger || "—"} | Trưởng ca giao: ${state.fromLeader || "—"} | Trưởng ca nhận: ${state.toLeader || "—"}`
+      ];
+      return lines.join("\n");
+    }
+
+    function buildShiftWorksheet(wb, date, shift, sheetName) {
+      const ws = wb.addWorksheet(sheetName, {
+        pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+      });
+
+      const state = handoverByShift[shift];
+      const visible = incidents.filter(item => item.status !== "cancelled");
+      const shiftItems = visible.filter(item => incidentInDateAndShift(item, date, shift));
+      const pendingItems = getActiveRecords().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+      ws.columns = [
+        { width: 6 },   // A: TT
+        { width: 28 },  // B
+        { width: 24 },  // C
+        { width: 16 },  // D
+        { width: 20 },  // E
+        { width: 22 },  // F
+        { width: 26 }   // G
+      ];
+
+      const fontBase = { name: "Times New Roman", size: 11 };
+      const fontBold = { name: "Times New Roman", size: 11, bold: true };
+      const thinBorder = {
+        top: { style: "thin", color: { argb: "FF222222" } },
+        left: { style: "thin", color: { argb: "FF222222" } },
+        bottom: { style: "thin", color: { argb: "FF222222" } },
+        right: { style: "thin", color: { argb: "FF222222" } }
+      };
+      const headerFill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCDCDC" } };
+
+      function styleRow(rowIdx, opts = {}) {
+        const row = ws.getRow(rowIdx);
+        for (let c = 1; c <= 7; c++) {
+          const cell = row.getCell(c);
+          cell.font = opts.bold ? fontBold : (opts.italic ? { ...fontBase, italic: true } : fontBase);
+          cell.alignment = {
+            horizontal: opts.align || "left",
+            vertical: "middle",
+            wrapText: true
+          };
+          if (opts.fill) cell.fill = opts.fill;
+          if (opts.border) cell.border = opts.border;
+        }
+        if (opts.height) row.height = opts.height;
+      }
+
+      // Header block (rows 1-6) matching web form & image_91cefd.png
+      ws.getCell("A1").value = "TRUNG TÂM KỸ THUẬT VÀ CÔNG NGHỆ ĐƯỜNG BỘ PHÍA BẮC";
+      ws.getCell("E1").value = "CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM";
+      ws.mergeCells("A1:D1");
+      ws.mergeCells("E1:G1");
+      styleRow(1, { bold: true, align: "center", height: 20 });
+
+      ws.getCell("A2").value = "TMC QUỐC LỘ 45 - NGHI SƠN - DIỄN CHÂU";
+      ws.getCell("E2").value = "Độc lập - Tự do - Hạnh phúc";
+      ws.mergeCells("A2:D2");
+      ws.mergeCells("E2:G2");
+      styleRow(2, { bold: true, align: "center", height: 18 });
+      ws.getCell("E2").font = fontBase;
+
+      ws.getCell("A3").value = `NHẬT KÝ GIAO NHẬN CA & VẬN HÀNH NGÀY ${formatDateVN(date)}`;
+      ws.mergeCells("A3:G3");
+      styleRow(3, { bold: true, align: "center", height: 24 });
+      ws.getCell("A3").font = { name: "Times New Roman", size: 13, bold: true };
+
+      ws.getCell("A4").value = shiftDescription(shift);
+      ws.mergeCells("A4:G4");
+      styleRow(4, { align: "center", height: 18 });
+
+      ws.getCell("B5").value = "TMC VẠN THIỆN";
+      styleRow(5, { bold: true, height: 18 });
+
+      ws.getCell("A6").value = "Nội dung: Thống nhất giao nhận công việc trong ca trực như sau:";
+      ws.mergeCells("A6:G6");
+      styleRow(6, { bold: true, height: 18 });
+
+      let r = 7;
+
+      // Section I
+      ws.getCell(r, 1).value = "I) Tổng số thiết bị đang mất kết nối Trong ca:";
+      ws.mergeCells(r, 1, r, 7);
+      styleRow(r, { bold: true, height: 20 });
+      r++;
+
+      const h1 = ["TT", "Tên thiết bị", "Vị trí", "Tình trạng", "Thời gian", "Cách khắc phục", "Ghi chú"];
+      h1.forEach((t, i) => { ws.getCell(r, i + 1).value = t; });
+      styleRow(r, { bold: true, align: "center", fill: headerFill, border: thinBorder, height: 22 });
+      r++;
+
+      const devRows = state.devices.length ? state.devices : [{ name:"", location:"", status:"", time:"", fix:"", note:"" }];
+      devRows.forEach((row, idx) => {
+        [idx + 1, row.name || "", row.location || "", row.status || "", row.time || "", row.fix || "", row.note || ""]
+          .forEach((v, i) => { ws.getCell(r, i + 1).value = v; });
+        styleRow(r, { border: thinBorder, height: 20 });
+        ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
+        r++;
+      });
+
+      r++; // blank row
+
+      // Section II
+      ws.getCell(r, 1).value = "II) Thay đổi nội dung VMS/LCS trong ca:";
+      ws.mergeCells(r, 1, r, 7);
+      styleRow(r, { bold: true, height: 20 });
+      r++;
+
+      ws.getCell(r, 1).value = "TT";
+      ws.getCell(r, 2).value = "Tên biển VMS/LCS & Lý trình";
+      ws.getCell(r, 3).value = "T/G Bắt đầu";
+      ws.getCell(r, 4).value = "T/G Kết thúc";
+      ws.getCell(r, 5).value = "Nội Dung bảng tin thay đổi trong ca";
+      ws.mergeCells(r, 5, r, 7);
+      styleRow(r, { bold: true, align: "center", fill: headerFill, border: thinBorder, height: 22 });
+      r++;
+
+      const vmsRows = state.vms.length ? state.vms : [{ name:"", start:"", end:"", content:"" }];
+      vmsRows.forEach((row, idx) => {
+        ws.getCell(r, 1).value = idx + 1;
+        ws.getCell(r, 2).value = row.name || "";
+        ws.getCell(r, 3).value = row.start || "";
+        ws.getCell(r, 4).value = row.end || "";
+        ws.getCell(r, 5).value = row.content || "";
+        ws.mergeCells(r, 5, r, 7);
+        styleRow(r, { border: thinBorder, height: 20 });
+        ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
+        ws.getCell(r, 3).alignment = { horizontal: "center", vertical: "middle" };
+        ws.getCell(r, 4).alignment = { horizontal: "center", vertical: "middle" };
+        r++;
+      });
+
+      r++; // blank row
+
+      // Helper for Sections III & IV
+      function writeIncidentSection(title, autoItems, manualRows) {
+        ws.getCell(r, 1).value = title;
+        ws.mergeCells(r, 1, r, 7);
+        styleRow(r, { bold: true, height: 20 });
+        r++;
+
+        const h = ["TT", "Loại sự cố", "Vị trí", "Thời gian", "Tình trạng xử lý", "Tình trạng sao lưu", "Đơn vị phối hợp"];
+        h.forEach((t, i) => { ws.getCell(r, i + 1).value = t; });
+        styleRow(r, { bold: true, align: "center", fill: headerFill, border: thinBorder, height: 22 });
+        r++;
+
+        const rows = [
+          ...autoItems.map(it => [
+            it.type || "",
+            `${it.route || ""} · ${formatKmWithDirection(it.km, it.direction)}`,
+            it.detectedTime || "",
+            STATUS_LABELS[it.status] || it.status || "",
+            state.backupStatus[it.id] || "",
+            it.approachUnit || ""
+          ]),
+          ...manualRows.map(m => [m.type || "", m.location || "", m.time || "", m.status || "", m.backup || "", m.unit || ""])
+        ];
+        while (rows.length < 3) rows.push(["", "", "", "", "", ""]);
+
+        rows.forEach((vals, idx) => {
+          ws.getCell(r, 1).value = idx + 1;
+          vals.forEach((v, i) => { ws.getCell(r, i + 2).value = v; });
+          styleRow(r, { border: thinBorder, height: 20 });
+          ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
+          ws.getCell(r, 4).alignment = { horizontal: "center", vertical: "middle" };
+          r++;
+        });
+      }
+
+      writeIncidentSection("III) Tổng số Phiếu sự cố trong ca:", shiftItems, state.shiftManual);
+      r++;
+      writeIncidentSection("IV) Bàn giao công việc tồn đọng sang ca:", pendingItems, state.pendingManual);
+      r++;
+
+      // ANTT line
+      ws.getCell(r, 1).value = `a) Tình trạng ANTT - PCCC - vệ sinh tại Trạm TMC: ${state.antt || "Đảm bảo"}`;
+      ws.mergeCells(r, 1, r, 7);
+      styleRow(r, { bold: true, height: 20 });
+      r++;
+
+      ws.getCell(r, 1).value = "Hai bên cùng nhau thống nhất và xác nhận giao ca:";
+      ws.mergeCells(r, 1, r, 7);
+      styleRow(r, { italic: true, height: 20 });
+      r++;
+
+      // Signature 3-column bordered box
+      const sigStart = r;
+      ws.getCell(sigStart, 1).value = "Người ghi nhật ký\n(ký và ghi rõ họ tên)";
+      ws.getCell(sigStart, 3).value = "Trưởng ca giao\n(ký và ghi rõ họ tên)";
+      ws.getCell(sigStart, 5).value = "Trưởng ca nhận\n(ký và ghi rõ họ tên)";
+      ws.mergeCells(sigStart, 1, sigStart, 2);
+      ws.mergeCells(sigStart, 3, sigStart, 4);
+      ws.mergeCells(sigStart, 5, sigStart, 7);
+      styleRow(sigStart, { bold: true, align: "center", height: 34 });
+
+      const sigNameRow = sigStart + 1;
+      ws.getCell(sigNameRow, 1).value = state.logger || "";
+      ws.getCell(sigNameRow, 3).value = state.fromLeader || "";
+      ws.getCell(sigNameRow, 5).value = state.toLeader || "";
+      ws.mergeCells(sigNameRow, 1, sigNameRow, 2);
+      ws.mergeCells(sigNameRow, 3, sigNameRow, 4);
+      ws.mergeCells(sigNameRow, 5, sigNameRow, 7);
+      styleRow(sigNameRow, { bold: true, align: "center", height: 48 });
+
+      // Box borders around each of the 3 signature cells
+      [[1,2],[3,4],[5,7]].forEach(([c1, c2]) => {
+        for (let c = c1; c <= c2; c++) {
+          ws.getCell(sigStart, c).border = {
+            top: thinBorder.top,
+            left: c === c1 ? thinBorder.left : undefined,
+            right: c === c2 ? thinBorder.right : undefined
+          };
+          ws.getCell(sigNameRow, c).border = {
+            bottom: thinBorder.bottom,
+            left: c === c1 ? thinBorder.left : undefined,
+            right: c === c2 ? thinBorder.right : undefined
+          };
+        }
+      });
+    }
+
+    async function exportHandoverExcel() {
+      if (typeof ExcelJS === "undefined") {
+        showConnectionError("Chưa tải được thư viện xuất Excel. Kiểm tra kết nối mạng và tải lại trang.");
+        return;
+      }
+      const btn = document.getElementById("handover-excel-btn");
+      btn.disabled = true;
+      try {
+        const date = document.getElementById("handover-date").value || localDateISO();
+        const wb = new ExcelJS.Workbook();
+        buildShiftWorksheet(wb, date, "ca1", "Ca 1");
+        buildShiftWorksheet(wb, date, "ca2", "Ca 2");
+        buildShiftWorksheet(wb, date, "ca3", "Ca 3");
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = `Nhat_ky_giao_ca_${date}.xlsx`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Đã xuất file Excel định dạng chuẩn gồm 3 sheet (Ca 1, Ca 2, Ca 3).");
+      } catch (err) {
+        console.error("Xuất Excel lỗi:", err);
+        showConnectionError("Không xuất được file Excel: " + (err.message || "Lỗi không xác định"));
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderHandover() {
+      const dateInput = document.getElementById("handover-date");
+      if (!dateInput.value) dateInput.value = localDateISO();
+      const date = dateInput.value;
+      const shift = document.getElementById("handover-shift").value || "ca1";
+      const state = getCurrentShiftState();
+
+      document.getElementById("ho-title-date").textContent = `NHẬT KÝ GIAO NHẬN CA & VẬN HÀNH NGÀY ${formatDateVN(date)}`;
+      document.getElementById("ho-title-shift").textContent = shiftDescription(shift);
+      document.getElementById("ho-antt-input").value = state.antt;
+      const staffList = settings.handoverStaff || [];
+      const leaderList = settings.shiftLeaders || [];
+      const loggerSel = document.getElementById("ho-sign-logger");
+      const fromSel = document.getElementById("ho-sign-from");
+      const toSel = document.getElementById("ho-sign-to");
+      renderSelectOptions(loggerSel, staffList, "Chọn nhân sự");
+      renderSelectOptions(fromSel, leaderList, "Chọn trưởng ca");
+      renderSelectOptions(toSel, leaderList, "Chọn trưởng ca");
+      loggerSel.value = staffList.includes(state.logger) ? state.logger : "";
+      fromSel.value = leaderList.includes(state.fromLeader) ? state.fromLeader : "";
+      toSel.value = leaderList.includes(state.toLeader) ? state.toLeader : "";
+
+      renderEditableTable("ho-body-devices", state.devices, ["name","location","status","time","fix","note"], "devices");
+      renderEditableTable("ho-body-vms", state.vms, ["name","start","end","content"], "vms");
+
+      const visible = incidents.filter(item => item.status !== "cancelled");
+      const shiftItems = visible.filter(item => incidentInDateAndShift(item, date, shift));
+      const pendingItems = getActiveRecords().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+
+      renderIncidentHandoverTable("ho-body-shift", shiftItems, state.shiftManual, "shiftManual");
+      renderIncidentHandoverTable("ho-body-pending", pendingItems, state.pendingManual, "pendingManual");
+    }
+
     function renderAll() {
       renderDashboard();
       renderActive();
       renderCompleted();
+      renderHandover();
     }
 
     function navigate(page) {
@@ -1272,10 +1940,12 @@ async function cancelIncident(record, button = null) {
         add:"Nhập sự cố",
         active:"Sự cố đang diễn ra",
         completed:"Sự cố đã hoàn thành",
+        handover:"Báo cáo giao ca",
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
       if (page === "settings") renderSettings();
+      if (page === "handover") renderHandover();
       window.scrollTo({ top:0, behavior:"smooth" });
     }
 
@@ -1314,6 +1984,8 @@ async function cancelIncident(record, button = null) {
           watchers:Array.isArray(data.watchers) ? data.watchers : [],
           closers:Array.isArray(data.closers) ? data.closers : [],
           approachUnits:Array.isArray(data.approachUnits) ? data.approachUnits : [],
+          handoverStaff:Array.isArray(data.handoverStaff) ? data.handoverStaff : [],
+          shiftLeaders:Array.isArray(data.shiftLeaders) ? data.shiftLeaders : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : ""
         };
 
@@ -1340,6 +2012,80 @@ async function cancelIncident(record, button = null) {
     document.getElementById("active-month").addEventListener("change",renderActive);
     document.getElementById("completed-search").addEventListener("input",renderCompleted);
     document.getElementById("completed-month").addEventListener("change",renderCompleted);
+    ["handover-date","handover-shift"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderHandover);
+    });
+    document.getElementById("ho-antt-input").addEventListener("input", e => {
+      getCurrentShiftState().antt = e.target.value;
+    });
+    document.getElementById("ho-sign-logger").addEventListener("change", e => {
+      getCurrentShiftState().logger = e.target.value;
+    });
+    document.getElementById("ho-sign-from").addEventListener("change", e => {
+      getCurrentShiftState().fromLeader = e.target.value;
+    });
+    document.getElementById("ho-sign-to").addEventListener("change", e => {
+      getCurrentShiftState().toLeader = e.target.value;
+    });
+    document.querySelectorAll("[data-ho-add]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const key = btn.dataset.hoAdd;
+        const state = getCurrentShiftState();
+        if (key === "devices") state.devices.push({ name:"", location:"", status:"", time:"", fix:"", note:"" });
+        else if (key === "vms") state.vms.push({ name:"", start:"", end:"", content:"" });
+        else if (key === "shiftIncidents") state.shiftManual.push({ type:"", location:"", time:"", status:"", backup:"", unit:"" });
+        else if (key === "pendingIncidents") state.pendingManual.push({ type:"", location:"", time:"", status:"", backup:"", unit:"" });
+        renderHandover();
+      });
+    });
+    document.getElementById("handover-print-btn").addEventListener("click", () => window.print());
+    document.getElementById("handover-excel-btn").addEventListener("click", exportHandoverExcel);
+    document.getElementById("handover-copy-btn").addEventListener("click", async () => {
+      const date = document.getElementById("handover-date").value || localDateISO();
+      const shift = document.getElementById("handover-shift").value || "ca1";
+      const visible = incidents.filter(item => item.status !== "cancelled");
+      const shiftItems = visible.filter(item => incidentInDateAndShift(item, date, shift));
+      const pendingItems = getActiveRecords();
+      const text = buildHandoverText(date, shift, shiftItems, pendingItems);
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (_) {}
+      showToast("Đã sao chép nội dung báo cáo giao ca.");
+    });
+    document.getElementById("handover-save-btn").addEventListener("click", async () => {
+      if (!currentUser) {
+        showToast("Hãy đăng nhập trước khi lưu giao ca.");
+        return;
+      }
+      const btn = document.getElementById("handover-save-btn");
+      btn.disabled = true;
+      try {
+        const date = document.getElementById("handover-date").value || localDateISO();
+        const shift = document.getElementById("handover-shift").value || "ca1";
+        const state = getCurrentShiftState();
+        await db.collection("handovers").add({
+          date,
+          shift,
+          devices: state.devices,
+          vms: state.vms,
+          shiftManual: state.shiftManual,
+          pendingManual: state.pendingManual,
+          backupStatus: state.backupStatus,
+          anttStatus: state.antt,
+          logger: state.logger,
+          fromLeader: state.fromLeader,
+          toLeader: state.toLeader,
+          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+          createdBy: currentUser.uid
+        });
+        showToast("Đã lưu Nhật ký giao nhận ca lên Firestore.");
+      } catch (err) {
+        console.error("Lưu giao ca:", err);
+        showConnectionError("Không lưu được báo cáo giao ca. Kiểm tra Firestore Rules cho collection 'handovers'.");
+      } finally {
+        btn.disabled = false;
+      }
+    });
     document.getElementById("signout-button").addEventListener("click",() => auth.signOut());
 
     document.getElementById("login-form").addEventListener("submit",async event => {
