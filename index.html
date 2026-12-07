@@ -348,11 +348,13 @@
           <section class="panel form-panel">
             <form id="incident-form">
               <div class="form-grid">
-                <div class="field"><label for="date">Ngày / tháng / năm <span class="required">*</span></label><input class="field-input" type="date" id="date" name="date" required></div>
                 <div class="field"><label for="route">Tuyến <span class="required">*</span></label><select class="field-select" id="route" name="route" required></select></div>
-                <div class="field"><label for="km">Lý trình <span class="required">*</span></label><input class="field-input" id="km" name="km" maxlength="80" placeholder="Ví dụ: Km 12+500" required></div>
-                <div class="field"><label for="direction">Hướng <span class="required">*</span></label><select class="field-select" id="direction" name="direction" required><option value="">Chọn hướng</option><option>Trái tuyến</option><option>Phải tuyến</option></select></div>
+                <div class="field"><label for="date">Ngày <span class="required">*</span></label><input class="field-input" type="date" id="date" name="date" required></div>
                 <div class="field"><label for="type">Loại sự cố <span class="required">*</span></label><select class="field-select" id="type" name="type" required></select></div>
+                <div class="field"><label for="source">Nguồn phát hiện</label><input class="field-input" id="source" name="source" maxlength="80" placeholder="Ví dụ: PTZKM414+900"></div>
+                <div class="field"><label for="km">Lý trình sự cố <span class="required">*</span></label><input class="field-input" id="km" name="km" maxlength="80" placeholder="Ví dụ: KM414+900" required></div>
+                <div class="field"><label for="direction">Hướng <span class="required">*</span></label><select class="field-select" id="direction" name="direction" required><option value="">Chọn hướng</option><option>Trái tuyến</option><option>Phải tuyến</option></select></div>
+                <div class="field"><label for="watcher">Nhân viên Phát hiện & theo dõi sự cố</label><select class="field-select" id="watcher" name="watcher"></select></div>
                 <div class="field"><label for="detectedTime">Thời gian phát hiện <span class="required">*</span></label><input class="field-input" type="time" id="detectedTime" name="detectedTime" required></div>
                 <div class="field full">
                   <label for="photo">Ảnh sự cố</label>
@@ -513,6 +515,16 @@
       }).format(date);
     }
 
+    function calcDiffMinutes(startTime, endTime) {
+      if (!startTime || !endTime) return "—";
+      const [sh, sm] = String(startTime).split(":").map(Number);
+      const [eh, em] = String(endTime).split(":").map(Number);
+      if ([sh, sm, eh, em].some(Number.isNaN)) return "—";
+      let diff = (eh * 60 + em) - (sh * 60 + sm);
+      if (diff < 0) diff += 24 * 60;
+      return `${diff} phút`;
+    }
+
     function formatDateTime(date, time) {
       if (!date && !time) return "—";
       if (date && time) return `${formatDate(date)} · ${escapeHTML(time)}`;
@@ -534,6 +546,7 @@
     function refreshFormOptions() {
       renderSelectOptions(document.getElementById("route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("type"), settings.types || [], "Chọn loại sự cố");
+      renderSelectOptions(document.getElementById("watcher"), settings.watchers || [], "Chọn nhân viên");
     }
 
     async function uploadIncidentImage(file) {
@@ -585,11 +598,11 @@
 
     function renderSettings() {
       const groups = [
-        ["routes","Tuyến","Các tuyến đường dùng trong danh sách sự cố."],
+        ["routes","Tuyến","Các tuyến đường dùng trong bảng tổng hợp."],
         ["types","Loại sự cố","Các loại sự cố có thể chọn."],
-        ["watchers","Nhân viên theo dõi","Nhân viên theo dõi tiến độ xử lý."],
-        ["closers","Nhân viên kết thúc","Nhân viên xác nhận kết thúc sự cố."],
-        ["approachUnits","Đơn vị tiếp cận","Các đơn vị cử người đến hiện trường."]
+        ["watchers","Nhân viên Phát hiện & theo dõi sự cố","Nhân viên phát hiện và theo dõi sự cố."],
+        ["approachUnits","Đơn vị phối hợp","Các đơn vị phối hợp xử lý tại hiện trường."],
+        ["closers","Nhân viên kết thúc sự cố","Nhân viên xác nhận kết thúc sự cố."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -894,21 +907,22 @@
           <summary>Thông tin và chỉnh sửa sự cố</summary>
 
           <div class="incident-fields">
-            ${editableField("Ngày / tháng / năm","date",item.date,item.id,"date")}
             ${editableSelect("Tuyến","route",item.route,item.id,settings.routes || [],"Chọn tuyến")}
-            ${editableField("Lý trình","km",item.km,item.id)}
-            ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng")}
+            ${editableField("Ngày","date",item.date,item.id,"date")}
             ${editableSelect("Loại sự cố","type",item.type,item.id,settings.types || [],"Chọn loại sự cố")}
+            ${editableField("Nguồn phát hiện","source",item.source,item.id)}
+            ${editableField("Lý trình sự cố","km",item.km,item.id)}
+            ${editableSelect("Hướng","direction",item.direction,item.id,["Trái tuyến","Phải tuyến"],"Chọn hướng")}
+            ${editableSelect("Nhân viên Phát hiện & theo dõi sự cố","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên")}
             ${editableField("Thời gian phát hiện","detectedTime",item.detectedTime,item.id,"time")}
-            ${editableField("Thời gian thông báo","reportedTime",item.reportedTime,item.id,"time")}
-            ${editableField("T/g đơn vị tiếp nhận","acceptedTime",item.acceptedTime,item.id,"time")}
+            ${editableSelect("Đơn vị phối hợp","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị")}
+            ${editableField("TG TMC phát TB","reportedTime",item.reportedTime,item.id,"time")}
+            ${editableField("TG đơn vị tiếp nhận/ phản hồi","acceptedTime",item.acceptedTime,item.id,"time")}
+            ${editableField("TG Tiếp cận","accessTime",item.accessTime,item.id,"time")}
             ${editableField("Ngày tiếp cận","accessDate",item.accessDate,item.id,"date")}
-            ${editableField("T/g tiếp cận","accessTime",item.accessTime,item.id,"time")}
-            ${editableSelect("Đơn vị tiếp cận","approachUnit",item.approachUnit,item.id,settings.approachUnits || [],"Chọn đơn vị")}
-            ${editableField("Ngày kết thúc","endDate",item.endDate,item.id,"date")}
-            ${editableField("T/g kết thúc","endTime",item.endTime,item.id,"time")}
-            ${editableSelect("Nhân viên theo dõi","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên")}
-            ${editableSelect("Nhân viên kết thúc","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên")}
+            ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time")}
+            ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date")}
+            ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên")}
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div></div>
             ${completed ? "" : `<div class="detail">
               <label>Thêm / đổi ảnh</label>
@@ -918,12 +932,12 @@
 
           <div class="incident-bottom">
             <div class="detail">
-              <label>Ghi chú — bấm vào để ghi chép</label>
+              <label>Ghi chú</label>
               <textarea class="note-input" data-note-id="${escapeHTML(item.id)}" placeholder="Nhập ghi chú...">${escapeHTML(item.note || "")}</textarea>
             </div>
-            <div class="detail"><label>Thời gian thông báo</label><div class="detail-value">${formatDateTime(item.reportedDate,item.reportedTime)}</div></div>
-            <div class="detail"><label>Thời gian tiếp cận</label><div class="detail-value">${formatDateTime(item.accessDate,item.accessTime)}</div></div>
-            <div class="detail"><label>${completed ? "Thời gian hoàn thành" : "Thời gian kết thúc"}</label><div class="detail-value">${formatDateTime(item.endDate,item.endTime)}</div></div>
+            <div class="detail"><label>TG tiếp cận (Phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.accessTime)}</div></div>
+            <div class="detail"><label>TG xử lý (phút)</label><div class="detail-value">${calcDiffMinutes(item.detectedTime, item.endTime)}</div></div>
+            <div class="detail"><label>${completed ? "Ngày & giờ kết thúc" : "Thời gian kết thúc"}</label><div class="detail-value">${formatDateTime(item.endDate,item.endTime)}</div></div>
           </div>
         </details>
       </article>`;
@@ -1160,7 +1174,7 @@ async function cancelIncident(record, button = null) {
         showToast(
           pushedToSheet
             ? "Đã kết thúc và đẩy dữ liệu sang Google Sheets."
-            : "Đã kết thúc và đồng bộ sự cố."
+            : "Đã kết thúc sự cố (chưa lưu URL Google Sheets trong Cài đặt)."
         );
       } catch (error) {
         console.error(error);
@@ -1406,6 +1420,7 @@ async function cancelIncident(record, button = null) {
         km:String(data.get("km") || "").trim(),
         direction:data.get("direction"),
         type:data.get("type"),
+        source:String(data.get("source") || "").trim(),
         detectedTime:data.get("detectedTime"),
         reportedDate:"",
         reportedTime:"",
@@ -1415,7 +1430,7 @@ async function cancelIncident(record, button = null) {
         approachUnit:"",
         endDate:"",
         endTime:"",
-        watcher:"",
+        watcher:String(data.get("watcher") || "").trim(),
         closer:"",
         note:"",
         photoUrl:"",
