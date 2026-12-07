@@ -241,8 +241,10 @@
     .ho-table td.tt-col { width:36px; text-align:center; }
     .ho-table td.act-col { width:34px; text-align:center; border-color:#222; }
     .ho-cell-input {
-      width:100%; border:0; background:transparent; outline:none;
-      font:inherit; color:#111; padding:2px 3px;
+      width:100%; min-width:56px; border:0; background:transparent; outline:none;
+      font:inherit; font-size:11.5px; color:#111; padding:2px 3px; resize:none; overflow:hidden;
+      display:block; line-height:1.25; white-space:pre-wrap; overflow-wrap:break-word; word-break:normal;
+      min-height:18px;
     }
     .ho-cell-input:focus { background:#f3f7ff; }
     .ho-del-row { border:0; background:transparent; color:#b42323; font-size:14px; font-weight:700; padding:0 4px; }
@@ -254,14 +256,25 @@
     .ho-sign-title { font-weight:700; }
     .ho-sign-sub { font-style:italic; font-size:11px; margin-bottom:36px; }
     .ho-sign-input { width:90%; border:0; border-bottom:1px dotted #999; background:transparent; text-align:center; text-align-last:center; font:inherit; font-weight:700; outline:none; cursor:pointer; }
+    @page { size: A4 portrait; margin: 7mm; }
     @media print {
-      body { background:#fff; }
+      html, body { background:#fff; margin:0; padding:0; }
       .sidebar, .topbar, .no-print, #auth-screen, .toast, .error-banner { display:none !important; }
-      .main { margin-left:0 !important; }
+      .main { margin-left:0 !important; min-height:0; }
       .content { max-width:100%; padding:0 !important; }
-      .handover-paper { border:0; box-shadow:none; padding:0; }
+      .handover-paper { border:0; box-shadow:none; padding:0; font-size:10.5px; page-break-inside:avoid; break-inside:avoid; }
+      .ho-doc-title { margin:8px 0 6px; }
+      .ho-doc-title h2 { font-size:14px; }
+      .ho-doc-meta { margin:4px 0 8px; font-size:11px; }
+      .ho-sec-head { margin:8px 0 4px; font-size:11px; }
+      .ho-table { margin-bottom:6px; font-size:10.5px; }
+      .ho-table th, .ho-table td { padding:3px 4px; }
       .ho-table th.act-col, .ho-table td.act-col { display:none !important; }
       .ho-table th { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .ho-antt { margin:8px 0 6px; font-size:11px; }
+      .ho-confirm-line { margin:6px 0 4px; font-size:11px; }
+      .ho-sign-table td { height:72px; padding:6px 8px; font-size:11px; }
+      .ho-sign-sub { margin-bottom:20px; }
       .ho-sign-input { appearance:none; -webkit-appearance:none; border-bottom:0; }
     }
 
@@ -498,13 +511,13 @@
             <table class="ho-table">
               <thead>
                 <tr>
-                  <th style="width:36px">TT</th>
-                  <th>Tên thiết bị</th>
-                  <th>Vị trí</th>
-                  <th>Tình trạng</th>
-                  <th style="width:95px">Thời gian</th>
-                  <th>Cách khắc phục</th>
-                  <th>Ghi chú</th>
+                  <th style="width:32px">TT</th>
+                  <th style="width:18%">Tên thiết bị</th>
+                  <th style="width:15%">Vị trí</th>
+                  <th style="width:19%">Tình trạng</th>
+                  <th style="width:54px">Thời gian</th>
+                  <th style="width:12%">Cách khắc phục</th>
+                  <th style="width:26%">Ghi chú</th>
                   <th class="act-col"></th>
                 </tr>
               </thead>
@@ -518,10 +531,10 @@
             <table class="ho-table">
               <thead>
                 <tr>
-                  <th style="width:36px">TT</th>
-                  <th>Tên biển VMS/LCS &amp; Lý trình</th>
-                  <th style="width:95px">T/G Bắt đầu</th>
-                  <th style="width:95px">T/G Kết thúc</th>
+                  <th style="width:32px">TT</th>
+                  <th style="width:24%">Tên biển VMS/LCS &amp; Lý trình</th>
+                  <th style="width:80px">T/G Bắt đầu</th>
+                  <th style="width:80px">T/G Kết thúc</th>
                   <th>Nội Dung bảng tin thay đổi trong ca</th>
                   <th class="act-col"></th>
                 </tr>
@@ -536,12 +549,12 @@
             <table class="ho-table">
               <thead>
                 <tr>
-                  <th style="width:36px">TT</th>
-                  <th>Loại sự cố</th>
-                  <th>Vị trí</th>
-                  <th style="width:85px">Thời gian</th>
-                  <th>Tình trạng xử lý</th>
-                  <th>Tình trạng sao lưu</th>
+                  <th style="width:32px">TT</th>
+                  <th style="width:20%">Loại sự cố</th>
+                  <th style="width:16%">Vị trí</th>
+                  <th style="width:68px">Thời gian</th>
+                  <th style="width:15%">Tình trạng xử lý</th>
+                  <th style="width:15%">Tình trạng sao lưu</th>
                   <th>Đơn vị phối hợp</th>
                   <th class="act-col"></th>
                 </tr>
@@ -556,12 +569,12 @@
             <table class="ho-table">
               <thead>
                 <tr>
-                  <th style="width:36px">TT</th>
-                  <th>Loại sự cố</th>
-                  <th>Vị trí</th>
-                  <th style="width:85px">Thời gian</th>
-                  <th>Tình trạng xử lý</th>
-                  <th>Tình trạng sao lưu</th>
+                  <th style="width:32px">TT</th>
+                  <th style="width:20%">Loại sự cố</th>
+                  <th style="width:16%">Vị trí</th>
+                  <th style="width:68px">Thời gian</th>
+                  <th style="width:15%">Tình trạng xử lý</th>
+                  <th style="width:15%">Tình trạng sao lưu</th>
                   <th>Đơn vị phối hợp</th>
                   <th class="act-col"></th>
                 </tr>
@@ -1510,6 +1523,11 @@ async function cancelIncident(record, button = null) {
       return "Ca 3 Từ 22:00 đến 06:00 ngày hôm sau";
     }
 
+    function autoResizeHoCell(el) {
+      el.style.height = "auto";
+      el.style.height = Math.max(20, el.scrollHeight) + "px";
+    }
+
     function renderEditableTable(tbodyId, rows, fields, groupKey) {
       const tbody = document.getElementById(tbodyId);
       const state = getCurrentShiftState();
@@ -1517,15 +1535,17 @@ async function cancelIncident(record, button = null) {
         <tr>
           <td class="tt-col">${idx + 1}</td>
           ${fields.map(f => `
-            <td><input class="ho-cell-input" value="${escapeHTML(row[f] || "")}"
-              data-ho-group="${groupKey}" data-ho-idx="${idx}" data-ho-field="${f}"></td>
+            <td><textarea class="ho-cell-input" rows="1"
+              data-ho-group="${groupKey}" data-ho-idx="${idx}" data-ho-field="${f}">${escapeHTML(row[f] || "")}</textarea></td>
           `).join("")}
           <td class="act-col"><button class="ho-del-row" type="button" title="Xóa dòng" data-ho-del="${groupKey}" data-ho-idx="${idx}">×</button></td>
         </tr>
       `).join("");
 
       tbody.querySelectorAll("[data-ho-group]").forEach(inp => {
+        autoResizeHoCell(inp);
         inp.addEventListener("input", () => {
+          autoResizeHoCell(inp);
           const grp = inp.dataset.hoGroup;
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
@@ -1554,11 +1574,11 @@ async function cancelIncident(record, button = null) {
         <tr>
           <td class="tt-col">${idx + 1}</td>
           <td>${escapeHTML(item.type || "")}</td>
-          <td>${escapeHTML(item.route || "")} · ${escapeHTML(formatKmWithDirection(item.km, item.direction))}</td>
+          <td>${escapeHTML(formatKmWithDirection(item.km, item.direction))}</td>
           <td style="text-align:center">${escapeHTML(item.detectedTime || "")}</td>
           <td>${escapeHTML(STATUS_LABELS[item.status] || item.status || "")}</td>
-          <td><input class="ho-cell-input" value="${escapeHTML(state.backupStatus[item.id] || "")}"
-            placeholder="Đã sao lưu / ..." data-ho-backup="${escapeHTML(item.id)}"></td>
+          <td><textarea class="ho-cell-input" rows="1"
+            placeholder="Đã sao lưu / ..." data-ho-backup="${escapeHTML(item.id)}">${escapeHTML(state.backupStatus[item.id] || "")}</textarea></td>
           <td>${escapeHTML(item.approachUnit || "")}</td>
           <td class="act-col" title="Tự động từ sự cố">•</td>
         </tr>
@@ -1569,8 +1589,8 @@ async function cancelIncident(record, button = null) {
         <tr>
           <td class="tt-col">${offset + idx + 1}</td>
           ${["type","location","time","status","backup","unit"].map(f => `
-            <td><input class="ho-cell-input" value="${escapeHTML(row[f] || "")}"
-              data-ho-group="${manualGroup}" data-ho-idx="${idx}" data-ho-field="${f}"></td>
+            <td><textarea class="ho-cell-input" rows="1"
+              data-ho-group="${manualGroup}" data-ho-idx="${idx}" data-ho-field="${f}">${escapeHTML(row[f] || "")}</textarea></td>
           `).join("")}
           <td class="act-col"><button class="ho-del-row" type="button" title="Xóa dòng" data-ho-del="${manualGroup}" data-ho-idx="${idx}">×</button></td>
         </tr>
@@ -1587,12 +1607,16 @@ async function cancelIncident(record, button = null) {
       tbody.innerHTML = autoHTML + manualHTML + blankHTML;
 
       tbody.querySelectorAll("[data-ho-backup]").forEach(inp => {
+        autoResizeHoCell(inp);
         inp.addEventListener("input", () => {
+          autoResizeHoCell(inp);
           state.backupStatus[inp.dataset.hoBackup] = inp.value;
         });
       });
       tbody.querySelectorAll("[data-ho-group]").forEach(inp => {
+        autoResizeHoCell(inp);
         inp.addEventListener("input", () => {
+          autoResizeHoCell(inp);
           const grp = inp.dataset.hoGroup;
           const idx = Number(inp.dataset.hoIdx);
           const fld = inp.dataset.hoField;
@@ -1624,9 +1648,9 @@ async function cancelIncident(record, button = null) {
         `II) Thay đổi nội dung VMS/LCS trong ca:`,
         ...state.vms.filter(r => r.name || r.content).map((r, i) => `  ${i + 1}. ${r.name} (${r.start}-${r.end}): ${r.content}`),
         `III) Tổng số Phiếu sự cố trong ca (${shiftItems.length}):`,
-        ...shiftItems.map((it, i) => `  ${i + 1}. ${it.type} | ${it.route} ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status} | ${it.approachUnit || ""}`),
+        ...shiftItems.map((it, i) => `  ${i + 1}. ${it.type} | ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status} | ${it.approachUnit || ""}`),
         `IV) Bàn giao công việc tồn đọng sang ca (${pendingItems.length}):`,
-        ...pendingItems.map((it, i) => `  ${i + 1}. ${it.type} | ${it.route} ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status}`),
+        ...pendingItems.map((it, i) => `  ${i + 1}. ${it.type} | ${formatKmWithDirection(it.km, it.direction)} | ${it.detectedTime} | ${STATUS_LABELS[it.status] || it.status}`),
         `a) Tình trạng ANTT - PCCC - vệ sinh tại Trạm TMC: ${state.antt || "Đảm bảo"}`,
         `Người ghi nhật ký: ${state.logger || "—"} | Trưởng ca giao: ${state.fromLeader || "—"} | Trưởng ca nhận: ${state.toLeader || "—"}`
       ];
@@ -1635,7 +1659,14 @@ async function cancelIncident(record, button = null) {
 
     function buildShiftWorksheet(wb, date, shift, sheetName) {
       const ws = wb.addWorksheet(sheetName, {
-        pageSetup: { paperSize: 9, orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0 }
+        pageSetup: {
+          paperSize: 9,
+          orientation: "portrait",
+          fitToPage: true,
+          fitToWidth: 1,
+          fitToHeight: 1,
+          margins: { left: 0.25, right: 0.25, top: 0.25, bottom: 0.25, header: 0.1, footer: 0.1 }
+        }
       });
 
       const state = handoverByShift[shift];
@@ -1644,13 +1675,13 @@ async function cancelIncident(record, button = null) {
       const pendingItems = getActiveRecords().sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
       ws.columns = [
-        { width: 6 },   // A: TT
-        { width: 28 },  // B
-        { width: 24 },  // C
-        { width: 16 },  // D
-        { width: 20 },  // E
-        { width: 22 },  // F
-        { width: 26 }   // G
+        { width: 5 },   // A: TT
+        { width: 26 },  // B: Tên thiết bị / Loại sự cố
+        { width: 20 },  // C: Vị trí
+        { width: 24 },  // D: Tình trạng / Thời gian
+        { width: 12 },  // E: Thời gian / Tình trạng xử lý
+        { width: 17 },  // F: Cách khắc phục / Sao lưu
+        { width: 34 }   // G: Ghi chú / Đơn vị phối hợp
       ];
 
       const fontBase = { name: "Times New Roman", size: 11 };
@@ -1676,7 +1707,18 @@ async function cancelIncident(record, button = null) {
           if (opts.fill) cell.fill = opts.fill;
           if (opts.border) cell.border = opts.border;
         }
-        if (opts.height) row.height = opts.height;
+        if (opts.autoHeight) {
+          let maxLines = 1;
+          for (let c = 1; c <= 7; c++) {
+            const val = String(row.getCell(c).value || "");
+            const colW = (ws.columns[c - 1] && ws.columns[c - 1].width) || 18;
+            const lines = val.split(/\r?\n/).reduce((acc, part) => acc + Math.max(1, Math.ceil(part.length / Math.max(8, colW - 2))), 0);
+            if (lines > maxLines) maxLines = lines;
+          }
+          row.height = Math.max(opts.height || 18, maxLines * 14 + 4);
+        } else if (opts.height) {
+          row.height = opts.height;
+        }
       }
 
       // Header block (rows 1-6) matching web form & image_91cefd.png
@@ -1726,7 +1768,7 @@ async function cancelIncident(record, button = null) {
       devRows.forEach((row, idx) => {
         [idx + 1, row.name || "", row.location || "", row.status || "", row.time || "", row.fix || "", row.note || ""]
           .forEach((v, i) => { ws.getCell(r, i + 1).value = v; });
-        styleRow(r, { border: thinBorder, height: 20 });
+        styleRow(r, { border: thinBorder, height: 20, autoHeight: true });
         ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
         r++;
       });
@@ -1756,7 +1798,7 @@ async function cancelIncident(record, button = null) {
         ws.getCell(r, 4).value = row.end || "";
         ws.getCell(r, 5).value = row.content || "";
         ws.mergeCells(r, 5, r, 7);
-        styleRow(r, { border: thinBorder, height: 20 });
+        styleRow(r, { border: thinBorder, height: 20, autoHeight: true });
         ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
         ws.getCell(r, 3).alignment = { horizontal: "center", vertical: "middle" };
         ws.getCell(r, 4).alignment = { horizontal: "center", vertical: "middle" };
@@ -1780,7 +1822,7 @@ async function cancelIncident(record, button = null) {
         const rows = [
           ...autoItems.map(it => [
             it.type || "",
-            `${it.route || ""} · ${formatKmWithDirection(it.km, it.direction)}`,
+            formatKmWithDirection(it.km, it.direction),
             it.detectedTime || "",
             STATUS_LABELS[it.status] || it.status || "",
             state.backupStatus[it.id] || "",
@@ -1793,7 +1835,7 @@ async function cancelIncident(record, button = null) {
         rows.forEach((vals, idx) => {
           ws.getCell(r, 1).value = idx + 1;
           vals.forEach((v, i) => { ws.getCell(r, i + 2).value = v; });
-          styleRow(r, { border: thinBorder, height: 20 });
+          styleRow(r, { border: thinBorder, height: 20, autoHeight: true });
           ws.getCell(r, 1).alignment = { horizontal: "center", vertical: "middle" };
           ws.getCell(r, 4).alignment = { horizontal: "center", vertical: "middle" };
           r++;
@@ -2038,7 +2080,24 @@ async function cancelIncident(record, button = null) {
         renderHandover();
       });
     });
-    document.getElementById("handover-print-btn").addEventListener("click", () => window.print());
+    document.getElementById("handover-print-btn").addEventListener("click", () => {
+      const paper = document.getElementById("handover-paper");
+      // Chiều cao khả dụng trên 1 mặt A4 dọc (~283mm ≈ 1040px ở 96dpi)
+      const maxPrintHeightPx = 1020;
+      const prevZoom = paper.style.zoom || "";
+      const currentHeight = paper.scrollHeight;
+      if (currentHeight > maxPrintHeightPx) {
+        const scale = Math.max(0.45, Math.min(1, maxPrintHeightPx / currentHeight));
+        paper.style.zoom = String(scale.toFixed(3));
+      }
+      const resetZoom = () => {
+        paper.style.zoom = prevZoom;
+        window.removeEventListener("afterprint", resetZoom);
+      };
+      window.addEventListener("afterprint", resetZoom);
+      window.print();
+      setTimeout(resetZoom, 1500);
+    });
     document.getElementById("handover-excel-btn").addEventListener("click", exportHandoverExcel);
     document.getElementById("handover-copy-btn").addEventListener("click", async () => {
       const date = document.getElementById("handover-date").value || localDateISO();
