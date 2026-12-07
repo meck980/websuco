@@ -81,7 +81,10 @@
     .button-secondary { color:#526075; background:#fff; border-color:var(--line); }
     .button-success { color:#fff; background:var(--green); }
     .button-success:hover { background:#11835f; }
+    .button-danger { color:#b42323; background:var(--red-soft); border-color:#f5d0d0; }
+    .button-danger:hover { background:#ffe2e0; }
     .button-small { min-height:31px; padding:0 10px; font-size:11px; }
+    .priority-actions { display:flex; align-items:center; gap:6px; }
 
     .stats-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:13px; margin-bottom:16px; }
     .stat-card,.panel,.incident-card,.settings-card {
@@ -380,6 +383,7 @@
               <div class="toolbar">
                 <input class="search-input" id="active-search" type="search" placeholder="Tìm sự cố...">
                 <select class="filter-select" id="active-filter"><option value="all">Tất cả trạng thái</option><option value="open">Chưa xử lý</option><option value="progress">Đang xử lý</option></select>
+                <select class="filter-select" id="active-month"><option value="all">Tất cả các tháng</option></select>
               </div>
             </div>
           </section>
@@ -392,7 +396,10 @@
           <section class="panel" style="margin-bottom:13px">
             <div class="panel-heading" style="margin:0">
               <div><div class="section-title">Danh sách hoàn thành</div><div class="section-subtitle" id="completed-count">0 sự cố</div></div>
-              <input class="search-input" id="completed-search" type="search" placeholder="Tìm sự cố...">
+              <div class="toolbar">
+                <input class="search-input" id="completed-search" type="search" placeholder="Tìm sự cố...">
+                <select class="filter-select" id="completed-month"><option value="all">Tất cả các tháng</option></select>
+              </div>
             </div>
           </section>
           <div class="incident-list" id="completed-list"></div>
@@ -438,7 +445,8 @@
       types:["Hư hỏng mặt đường","Tai nạn giao thông","Sạt lở","Ngập nước","Hư hỏng thiết bị","Khác"],
       watchers:[],
       closers:[],
-      approachUnits:[]
+      approachUnits:[],
+      sheetWebhookUrl:""
     };
 
     const STATUS_LABELS = {
@@ -624,6 +632,33 @@
         });
       });
 
+      root.insertAdjacentHTML("beforeend", `
+        <section class="settings-card" style="grid-column:1/-1">
+          <h2>Đồng bộ Google Sheets (Drive)</h2>
+          <p>Dán URL Web App của Google Apps Script để tự động đẩy dữ liệu vào file Google Sheets khi bấm Kết thúc sự cố.</p>
+          <form class="setting-add" id="sheet-webhook-form">
+            <input id="sheet-webhook-input" type="url" value="${escapeHTML(settings.sheetWebhookUrl || "")}"
+              placeholder="https://script.google.com/macros/s/.../exec">
+            <button class="button button-primary button-small" type="submit">Lưu URL</button>
+          </form>
+        </section>
+      `);
+
+      document.getElementById("sheet-webhook-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const url = document.getElementById("sheet-webhook-input").value.trim();
+        const previous = settings.sheetWebhookUrl || "";
+        settings.sheetWebhookUrl = url;
+        try {
+          await persistSettings();
+          showToast(url ? "Đã lưu URL đồng bộ Google Sheets." : "Đã xóa URL đồng bộ Google Sheets.");
+        } catch (error) {
+          settings.sheetWebhookUrl = previous;
+          console.error(error);
+          showConnectionError("Không thể lưu URL đồng bộ. Kiểm tra Firestore Rules.");
+        }
+      });
+
       root.querySelectorAll("[data-remove-setting]").forEach(button => {
         button.addEventListener("click", async () => {
           const key = button.dataset.removeSetting;
@@ -647,7 +682,7 @@
     }
 
     function getActiveRecords() {
-      return incidents.filter(item => item.status !== "done");
+      return incidents.filter(item => item.status !== "done" && item.status !== "cancelled");
     }
 
     function getCompletedRecords() {
@@ -710,7 +745,10 @@
           <div class="priority-extra"><span class="mini-label">Hướng</span><span class="mini-value">${escapeHTML(item.direction)}</span></div>
           <div class="priority-extra"><span class="mini-label">Phát hiện</span><span class="mini-value">${escapeHTML(item.detectedTime || "—")}</span></div>
           <div class="priority-status">${statusBadge(item.status)}</div>
-          <button class="button button-secondary button-small" data-open-record="${escapeHTML(item.id)}">Mở</button>
+          <div class="priority-actions">
+            <button class="button button-secondary button-small" type="button" data-open-record="${escapeHTML(item.id)}">Mở</button>
+            <button class="button button-danger button-small" type="button" data-cancel-id="${escapeHTML(item.id)}">Hủy</button>
+          </div>
         </div>`).join("");
 
       document.getElementById("priority-empty").hidden = priority.length > 0;
@@ -718,6 +756,13 @@
         <span class="status-badge open">Chưa xử lý: ${openCount}</span>
         <span class="status-badge progress">Đang xử lý: ${progressCount}</span>
         <span class="status-badge done">Đã hoàn thành: ${doneCount}</span>`;
+
+      document.getElementById("priority-list").querySelectorAll("[data-cancel-id]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const record = incidents.find(item => item.id === button.dataset.cancelId);
+          if (record) await cancelIncident(record, button);
+        });
+      });
 
       document.querySelectorAll("[data-open-record]").forEach(button => {
         button.addEventListener("click", () => {
@@ -772,16 +817,20 @@
           </div>
           <div class="incident-actions">
             ${statusBadge(item.status)}
-            ${completed ? "" : `
-              <button class="button button-success button-small"
-                data-finish-id="${escapeHTML(item.id)}">
-              ✓ Kết thúc sự cố
+            ${completed ? `
+              <button class="button button-danger button-small" type="button"
+                data-cancel-id="${escapeHTML(item.id)}">
+                Xóa sự cố
               </button>
-              <button class="button button-small"
-                style="color:#b42323;background:#fff0ef;border-color:#f5d0d0"
+            ` : `
+              <button class="button button-success button-small" type="button"
+                data-finish-id="${escapeHTML(item.id)}">
+                ✓ Kết thúc sự cố
+              </button>
+              <button class="button button-danger button-small" type="button"
                 data-cancel-id="${escapeHTML(item.id)}">
                 Hủy sự cố
-                </button>
+              </button>
             `}
           </div>
         </div>
@@ -804,7 +853,7 @@
             ${editableField("Ngày kết thúc","endDate",item.endDate,item.id,"date")}
             ${editableField("T/g kết thúc","endTime",item.endTime,item.id,"time")}
             ${editableSelect("Nhân viên theo dõi","watcher",item.watcher,item.id,settings.watchers || [],"Chọn nhân viên")}
-            ${completed ? editableSelect("Nhân viên kết thúc","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên") : ""}
+            ${editableSelect("Nhân viên kết thúc","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên")}
             <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div></div>
             ${completed ? "" : `<div class="detail">
               <label>Thêm / đổi ảnh</label>
@@ -824,22 +873,62 @@
         </details>
       </article>`;
     }
-async function cancelIncident(record) {
-  const confirmed = window.confirm(
-    `Bạn có chắc muốn hủy sự cố ${record.id} và xóa cả ảnh không? Thao tác này không thể hoàn tác.`
-  );
+async function cancelIncident(record, button = null) {
+  if (button && button.dataset.confirming !== "true") {
+    button.dataset.confirming = "true";
+    button.dataset.originalText = button.textContent.trim();
+    button.textContent = record.status === "done" ? "Xác nhận xóa?" : "Xác nhận hủy?";
+    clearTimeout(Number(button.dataset.confirmTimer || 0));
+    button.dataset.confirmTimer = String(setTimeout(() => {
+      if (button.isConnected && button.dataset.confirming === "true") {
+        button.dataset.confirming = "";
+        button.textContent = button.dataset.originalText || "Hủy sự cố";
+      }
+    }, 4000));
+    return;
+  }
 
-  if (!confirmed) return;
+  if (button) {
+    clearTimeout(Number(button.dataset.confirmTimer || 0));
+    button.dataset.confirming = "";
+    button.disabled = true;
+    button.textContent = "Đang hủy...";
+  }
 
   try {
-    await cancelIncidentCallable({ incidentId: record.id });
+    // Thử gọi Cloud Function để xóa ảnh Cloudinary nếu đã deploy; không chặn việc hủy sự cố nếu chưa deploy.
+    if (record.photoPublicId) {
+      try {
+        await cancelIncidentCallable({ incidentId: record.id });
+      } catch (fnError) {
+        console.warn("Cloud Function cancelIncident chưa chạy được:", fnError);
+      }
+    }
+
+    try {
+      await incidentsCollection.doc(record.id).delete();
+    } catch (deleteError) {
+      console.warn("Không thể delete trực tiếp, chuyển sang đánh dấu cancelled:", deleteError);
+      await updateIncident(record.id, {
+        status: "cancelled",
+        cancelledAt: new Date().toISOString()
+      });
+    }
+
     openRecordIds.delete(record.id);
-    showToast("Đã xóa sự cố và ảnh Cloudinary.");
+    incidents = incidents.filter(item => item.id !== record.id);
+    renderAll();
+    showToast(record.status === "done" ? "Đã xóa sự cố." : "Đã hủy sự cố.");
   } catch (error) {
     console.error("Hủy sự cố thất bại:", error);
     showConnectionError(
-      error.message || "Không xóa được sự cố và ảnh. Kiểm tra quyền truy cập và cấu hình Cloud Function."
+      error.message || "Không hủy được sự cố. Kiểm tra kết nối và Firestore Rules."
     );
+  } finally {
+    if (button && button.isConnected) {
+      button.disabled = false;
+      button.textContent = button.dataset.originalText || "Hủy sự cố";
+    }
   }
 }
     function bindRecordEvents(container) {
@@ -884,11 +973,11 @@ async function cancelIncident(record) {
       });
 
       container.querySelectorAll("[data-cancel-id]").forEach(button => {
-  button.addEventListener("click", async () => {
-    const record = incidents.find(item => item.id === button.dataset.cancelId);
-    if (record) await cancelIncident(record);
-  });
-});
+        button.addEventListener("click", async () => {
+          const record = incidents.find(item => item.id === button.dataset.cancelId);
+          if (record) await cancelIncident(record, button);
+        });
+      });
 
       container.querySelectorAll("[data-photo-id]").forEach(input => {
   input.addEventListener("change", async () => {
@@ -917,16 +1006,81 @@ async function cancelIncident(record) {
 });
     }
 
+    function formatDateVN(value) {
+      if (!value) return "";
+      const parts = String(value).split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+
+    function formatKmWithDirection(km, direction) {
+      const cleanKm = String(km || "").trim();
+      if (!cleanKm) return "";
+      const suffix = direction === "Trái tuyến" ? "TT" : direction === "Phải tuyến" ? "PT" : "";
+      if (!suffix || cleanKm.toUpperCase().endsWith(suffix)) return cleanKm;
+      return `${cleanKm}${suffix}`;
+    }
+
+    async function pushIncidentToGoogleSheet(record, endDate, endTime) {
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!webhookUrl) return false;
+
+      const payload = {
+        id: record.id,
+        route: record.route || "",
+        date: formatDateVN(record.date),
+        type: record.type || "",
+        source: record.source || "",
+        km: formatKmWithDirection(record.km, record.direction),
+        watcher: record.watcher || "",
+        detectedTime: record.detectedTime || "",
+        approachUnit: record.approachUnit || "",
+        reportedTime: record.reportedTime || "",
+        acceptedTime: record.acceptedTime || "",
+        accessTime: record.accessTime || "",
+        accessDate: formatDateVN(record.accessDate),
+        endTime: endTime || "",
+        endDate: formatDateVN(endDate),
+        closer: record.closer || "",
+        note: record.note || "",
+        photoUrl: record.photoUrl || ""
+      };
+
+      await fetch(webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
     async function finishIncident(record) {
       const now = new Date();
+      const endDate = record.endDate || now.toISOString().slice(0,10);
+      const endTime = record.endTime || now.toTimeString().slice(0,5);
+
       try {
         await updateIncident(record.id, {
           status:"done",
-          endDate:record.endDate || now.toISOString().slice(0,10),
-          endTime:record.endTime || now.toTimeString().slice(0,5),
+          endDate,
+          endTime,
           finishedAt:now.toISOString()
         });
-        showToast("Đã kết thúc và đồng bộ sự cố.");
+
+        let pushedToSheet = false;
+        try {
+          pushedToSheet = await pushIncidentToGoogleSheet(record, endDate, endTime);
+        } catch (sheetError) {
+          console.error("Lỗi đẩy dữ liệu sang Google Sheets:", sheetError);
+          showToast("Đã kết thúc sự cố, nhưng chưa đẩy được sang Google Sheets.");
+          return;
+        }
+
+        showToast(
+          pushedToSheet
+            ? "Đã kết thúc và đẩy dữ liệu sang Google Sheets."
+            : "Đã kết thúc và đồng bộ sự cố."
+        );
       } catch (error) {
         console.error(error);
         showConnectionError("Không thể kết thúc sự cố. Kiểm tra kết nối và Firestore Rules.");
@@ -938,11 +1092,35 @@ async function cancelIncident(record) {
       return values.join(" ").toLocaleLowerCase("vi").includes(query.toLocaleLowerCase("vi"));
     }
 
+    function getIncidentMonth(item) {
+      const raw = String(item.date || item.endDate || "").trim();
+      return /^\d{4}-\d{2}/.test(raw) ? raw.slice(0, 7) : "";
+    }
+
+    function formatMonthLabel(monthKey) {
+      const [year, month] = monthKey.split("-");
+      return `Tháng ${month}/${year}`;
+    }
+
+    function populateMonthFilter(select, items) {
+      const previous = select.value || "all";
+      const months = [...new Set(items.map(getIncidentMonth).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+      select.innerHTML = `<option value="all">Tất cả các tháng</option>` +
+        months.map(m => `<option value="${escapeHTML(m)}">${escapeHTML(formatMonthLabel(m))}</option>`).join("");
+      select.value = months.includes(previous) ? previous : "all";
+    }
+
     function renderActive() {
+      const activeItems = getActiveRecords();
+      const monthSelect = document.getElementById("active-month");
+      populateMonthFilter(monthSelect, activeItems);
+
       const query = document.getElementById("active-search").value.trim();
       const status = document.getElementById("active-filter").value;
-      const records = getActiveRecords()
+      const month = monthSelect.value;
+      const records = activeItems
         .filter(item => status === "all" || item.status === status)
+        .filter(item => month === "all" || getIncidentMonth(item) === month)
         .filter(item => searchMatches(item,query))
         .sort((a,b) => {
           if (a.status !== b.status) return a.status === "open" ? -1 : 1;
@@ -957,8 +1135,14 @@ async function cancelIncident(record) {
     }
 
     function renderCompleted() {
+      const completedItems = getCompletedRecords();
+      const monthSelect = document.getElementById("completed-month");
+      populateMonthFilter(monthSelect, completedItems);
+
       const query = document.getElementById("completed-search").value.trim();
-      const records = getCompletedRecords()
+      const month = monthSelect.value;
+      const records = completedItems
+        .filter(item => month === "all" || getIncidentMonth(item) === month)
         .filter(item => searchMatches(item,query))
         .sort((a,b) => String(b.finishedAt || b.date || "").localeCompare(String(a.finishedAt || a.date || "")));
 
@@ -1029,7 +1213,8 @@ async function cancelIncident(record) {
           types:Array.isArray(data.types) ? data.types : DEFAULT_SETTINGS.types,
           watchers:Array.isArray(data.watchers) ? data.watchers : [],
           closers:Array.isArray(data.closers) ? data.closers : [],
-          approachUnits:Array.isArray(data.approachUnits) ? data.approachUnits : []
+          approachUnits:Array.isArray(data.approachUnits) ? data.approachUnits : [],
+          sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : ""
         };
 
         refreshFormOptions();
@@ -1052,7 +1237,9 @@ async function cancelIncident(record) {
 
     document.getElementById("active-search").addEventListener("input",renderActive);
     document.getElementById("active-filter").addEventListener("change",renderActive);
+    document.getElementById("active-month").addEventListener("change",renderActive);
     document.getElementById("completed-search").addEventListener("input",renderCompleted);
+    document.getElementById("completed-month").addEventListener("change",renderCompleted);
     document.getElementById("signout-button").addEventListener("click",() => auth.signOut());
 
     document.getElementById("login-form").addEventListener("submit",async event => {
