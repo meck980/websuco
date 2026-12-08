@@ -1827,7 +1827,7 @@ async function cancelIncident(record, button = null) {
           <td style="text-align:center">${escapeHTML(item.detectedTime || "")}</td>
           <td>${escapeHTML(STATUS_LABELS[item.status] || item.status || "")}</td>
           <td><textarea class="ho-cell-input" rows="1"
-            placeholder="Đã sao lưu / ..." data-ho-backup="${escapeHTML(item.id)}">${escapeHTML(state.backupStatus[item.id] || "")}</textarea></td>
+            placeholder="Đã sao lưu" data-ho-backup="${escapeHTML(item.id)}">${escapeHTML(state.backupStatus[item.id] !== undefined ? state.backupStatus[item.id] : "Đã sao lưu")}</textarea></td>
           <td>${escapeHTML(item.approachUnit || "")}</td>
           <td class="act-col" title="Tự động từ sự cố">•</td>
         </tr>
@@ -2082,7 +2082,7 @@ async function cancelIncident(record, button = null) {
             formatKmWithDirection(it.km, it.direction),
             it.detectedTime || "",
             STATUS_LABELS[it.status] || it.status || "",
-            state.backupStatus[it.id] || "",
+            state.backupStatus[it.id] !== undefined ? state.backupStatus[it.id] : "Đã sao lưu",
             it.approachUnit || ""
           ]),
           ...manualRows.map(m => [m.type || "", m.location || "", m.time || "", m.status || "", m.backup || "", m.unit || ""])
