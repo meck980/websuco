@@ -223,6 +223,15 @@
     .toast.show { opacity:1; transform:translateY(0); }
     .error-banner { margin-bottom:14px; padding:11px 13px; border-radius:8px; color:#9c3030; background:var(--red-soft); font-size:12px; }
 
+    .subtabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
+    .subtab-btn {
+      padding:9px 16px; border:1px solid var(--line); border-radius:9px;
+      background:#fff; color:var(--muted); font-size:12px; font-weight:700;
+    }
+    .subtab-btn.active { color:#fff; background:var(--blue); border-color:var(--blue); }
+    .subtab-panel { display:none; }
+    .subtab-panel.active { display:block; }
+
     .handover-paper {
       background:#fff; border:1px solid #d7dde7; border-radius:8px; padding:26px 28px;
       box-shadow:var(--shadow); color:#111; font-family:"Times New Roman",Times,serif;
@@ -349,6 +358,7 @@
         <button data-page="active"><span class="nav-icon">◷</span><span class="nav-text">Sự cố đang diễn ra</span></button>
         <button data-page="completed"><span class="nav-icon">✓</span><span class="nav-text">Sự cố đã hoàn thành</span></button>
         <button data-page="handover"><span class="nav-icon">📋</span><span class="nav-text">Báo cáo giao ca</span></button>
+        <button data-page="equipment"><span class="nav-icon">🛠</span><span class="nav-text">Biển Báo &amp; Thiết bị</span></button>
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">Cài đặt</span></button>
@@ -611,6 +621,91 @@
           </div>
         </section>
 
+        <section class="page" id="page-equipment">
+          <div class="page-heading">
+            <div>
+              <h1>Biển Báo &amp; Thiết bị</h1>
+              <p class="subtitle">Quản lý thay đổi nội dung Biển báo (VMS/LCS) và Thiết bị, đồng bộ sang sheet BIENBAO &amp; THIETBI.</p>
+            </div>
+          </div>
+
+          <div class="subtabs">
+            <button class="subtab-btn active" type="button" data-eq-tab="bienbao">Biển báo (VMS/LCS)</button>
+            <button class="subtab-btn" type="button" data-eq-tab="thietbi">Thiết bị</button>
+          </div>
+
+          <div class="subtab-panel active" id="eq-panel-bienbao">
+            <section class="panel form-panel" style="margin-bottom:16px">
+              <div class="section-heading">
+                <div><div class="section-title">Thêm thông tin Biển báo (VMS)</div><div class="section-subtitle">Đúng mẫu 9 cột (A → I) của sheet BIENBAO</div></div>
+              </div>
+              <form id="bienbao-form">
+                <div class="form-grid">
+                  <div class="field full"><label for="bb-name">Tên Biển VMS &amp; Lý trình <span class="required">*</span></label><select class="field-select" id="bb-name" name="name" required></select></div>
+                  <div class="field"><label for="bb-start-date">Ngày BĐ <span class="required">*</span></label><input class="field-input" type="date" id="bb-start-date" name="startDate" required></div>
+                  <div class="field"><label for="bb-start-time">TG bắt đầu <span class="required">*</span></label><input class="field-input" type="time" id="bb-start-time" name="startTime" required></div>
+                  <div class="field"><label for="bb-end-date">Ngày KT</label><input class="field-input" type="date" id="bb-end-date" name="endDate"></div>
+                  <div class="field"><label for="bb-end-time">TG kết thúc</label><input class="field-input" type="time" id="bb-end-time" name="endTime"></div>
+                  <div class="field full"><label for="bb-content">Nội dung biển báo VMS <span class="required">*</span></label><select class="field-select" id="bb-content" name="content" required></select></div>
+                  <div class="field full"><label for="bb-reason">Nguyên nhân phát biển</label><input class="field-input" id="bb-reason" name="reason" placeholder="Ví dụ: CSGT đóng đường nút giao Vạn Thiện TT"></div>
+                  <div class="field full"><label for="bb-note">Ghi chú</label><input class="field-input" id="bb-note" name="note" placeholder="Ghi chú thêm (nếu có)"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="reset">Xóa nội dung</button>
+                  <button class="button button-primary" type="submit" id="bb-submit-btn">Lưu Biển báo</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" style="margin-bottom:13px">
+              <div class="panel-heading" style="margin:0">
+                <div><div class="section-title">Danh sách Biển báo</div><div class="section-subtitle" id="bb-count">0 mục</div></div>
+                <input class="search-input" id="bb-search" type="search" placeholder="Tìm biển báo...">
+              </div>
+            </section>
+            <div class="incident-list" id="bb-list"></div>
+            <div class="empty-state" id="bb-empty" hidden>Chưa có dữ liệu Biển báo.</div>
+          </div>
+
+          <div class="subtab-panel" id="eq-panel-thietbi">
+            <section class="panel form-panel" style="margin-bottom:16px">
+              <div class="section-heading">
+                <div><div class="section-title">Thêm thông tin Thiết bị</div><div class="section-subtitle">Đúng mẫu 15 cột (A → O) của sheet THIETBI</div></div>
+              </div>
+              <form id="thietbi-form">
+                <div class="form-grid">
+                  <div class="field"><label for="tb-route">Vị trí (Tuyến) <span class="required">*</span></label><select class="field-select" id="tb-route" name="route" required></select></div>
+                  <div class="field"><label for="tb-category">Nội dung (Thiết bị) <span class="required">*</span></label><input class="field-input" id="tb-category" name="category" placeholder="Ví dụ: Camera / VDS / Server" required></div>
+                  <div class="field"><label for="tb-date">Ngày phát hiện <span class="required">*</span></label><input class="field-input" type="date" id="tb-date" name="date" required></div>
+                  <div class="field"><label for="tb-time">Thời gian PH <span class="required">*</span></label><input class="field-input" type="time" id="tb-time" name="time" required></div>
+                  <div class="field"><label for="tb-km">Lý trình sự cố <span class="required">*</span></label><input class="field-input" id="tb-km" name="km" placeholder="Ví dụ: KM384+980" required></div>
+                  <div class="field"><label for="tb-issue">Loại sự cố <span class="required">*</span></label><input class="field-input" id="tb-issue" name="issueType" placeholder="Ví dụ: Hỏng thẻ nhớ / Mất kết nối" required></div>
+                  <div class="field"><label for="tb-detail">Mô tả Chi tiết</label><input class="field-input" id="tb-detail" name="detail" placeholder="Ví dụ: Camera PTZ"></div>
+                  <div class="field"><label for="tb-state">Trạng thái</label><select class="field-select" id="tb-state" name="state"><option value="open">Chưa Khắc Phục</option><option value="tracking">Đang Theo Dõi</option></select></div>
+                  <div class="field"><label for="tb-handler">Đơn vị xử lý</label><input class="field-input" id="tb-handler" name="handlerUnit" value="TMC Vạn Thiện" placeholder="Ví dụ: TMC Vạn Thiện"></div>
+                  <div class="field"><label for="tb-coord">Đơn vị phối hợp</label><select class="field-select" id="tb-coord" name="coordUnit"></select></div>
+                  <div class="field"><label for="tb-fix-date">Ngày khắc phục xong</label><input class="field-input" type="date" id="tb-fix-date" name="fixDate"></div>
+                  <div class="field"><label for="tb-fix-time">Thời gian KP</label><input class="field-input" type="time" id="tb-fix-time" name="fixTime"></div>
+                  <div class="field full"><label for="tb-note">Ghi chú</label><input class="field-input" id="tb-note" name="note" placeholder="Ghi chú thêm (nếu có)"></div>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="reset">Xóa nội dung</button>
+                  <button class="button button-primary" type="submit" id="tb-submit-btn">Lưu Thiết bị</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" style="margin-bottom:13px">
+              <div class="panel-heading" style="margin:0">
+                <div><div class="section-title">Danh sách Thiết bị</div><div class="section-subtitle" id="tb-count">0 thiết bị</div></div>
+                <input class="search-input" id="tb-search" type="search" placeholder="Tìm thiết bị...">
+              </div>
+            </section>
+            <div class="incident-list" id="tb-list"></div>
+            <div class="empty-state" id="tb-empty" hidden>Chưa có dữ liệu Thiết bị.</div>
+          </div>
+        </section>
+
         <section class="page" id="page-settings">
           <div class="page-heading"><div><h1>Cài đặt danh sách</h1><p class="subtitle">Các lựa chọn được đồng bộ cho người dùng trong cùng dự án.</p></div></div>
           <div class="settings-grid" id="settings-grid"></div>
@@ -643,6 +738,8 @@
     const functions = firebase.app().functions("us-central1");
     const cancelIncidentCallable = functions.httpsCallable("cancelIncident");
     const incidentsCollection = db.collection("incidents");
+    const signLogsCollection = db.collection("signLogs");
+    const deviceLogsCollection = db.collection("deviceLogs");
     const settingsDocument = db.collection("appConfig").doc("main");
 
     const DEFAULT_SETTINGS = {
@@ -653,6 +750,9 @@
       approachUnits:[],
       handoverStaff:[],
       shiftLeaders:[],
+      vmsNames:[],
+      vmsContents:[],
+      deviceUnits:[],
       sheetWebhookUrl:""
     };
 
@@ -663,10 +763,14 @@
     };
 
     let incidents = [];
+    let signLogs = [];
+    let deviceLogs = [];
     let settings = { ...DEFAULT_SETTINGS };
     let currentUser = null;
     let toastTimer;
     let unsubscribeIncidents = null;
+    let unsubscribeSignLogs = null;
+    let unsubscribeDeviceLogs = null;
     let unsubscribeSettings = null;
     const openRecordIds = new Set();
 
@@ -752,6 +856,10 @@
       renderSelectOptions(document.getElementById("route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("type"), settings.types || [], "Chọn loại sự cố");
       renderSelectOptions(document.getElementById("watcher"), settings.watchers || [], "Chọn nhân viên");
+      renderSelectOptions(document.getElementById("tb-route"), settings.routes || [], "Chọn vị trí (tuyến)");
+      renderSelectOptions(document.getElementById("tb-coord"), settings.deviceUnits || [], "Chọn đơn vị phối hợp");
+      renderSelectOptions(document.getElementById("bb-name"), settings.vmsNames || [], "Chọn tên biển VMS");
+      renderSelectOptions(document.getElementById("bb-content"), settings.vmsContents || [], "Chọn nội dung biển báo");
     }
 
     async function uploadIncidentImage(file) {
@@ -809,7 +917,10 @@
         ["approachUnits","Đơn vị phối hợp","Các đơn vị phối hợp xử lý tại hiện trường."],
         ["closers","Nhân viên kết thúc sự cố","Nhân viên xác nhận kết thúc sự cố."],
         ["handoverStaff","Nhân sự giao nhận ca","Danh sách chọn cho mục Người ghi nhật ký."],
-        ["shiftLeaders","Nhân sự trưởng ca","Danh sách trưởng ca dùng cho Trưởng ca giao và Trưởng ca nhận."]
+        ["shiftLeaders","Nhân sự trưởng ca","Danh sách trưởng ca dùng cho Trưởng ca giao và Trưởng ca nhận."],
+        ["vmsNames","Tên biển báo VMS","Danh sách tên biển VMS & lý trình để chọn khi nhập biển báo."],
+        ["vmsContents","Nội dung biển báo VMS","Danh sách nội dung phát biển VMS để chọn nhanh."],
+        ["deviceUnits","Đơn vị khắc phục thiết bị","Danh sách đơn vị phối hợp/khắc phục dùng riêng cho phần Thiết bị."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -851,6 +962,7 @@
             refreshFormOptions();
             renderActive();
             renderHandover();
+            renderEquipment();
             showToast("Đã thêm và đồng bộ lựa chọn.");
           } catch (error) {
             settings[key] = previous;
@@ -946,6 +1058,7 @@
             refreshFormOptions();
             renderActive();
             renderHandover();
+            renderEquipment();
             showToast("Đã xóa và đồng bộ lựa chọn.");
           } catch (error) {
             settings[key] = previous;
@@ -1298,30 +1411,9 @@ async function cancelIncident(record, button = null) {
       return `${cleanKm}${suffix}`;
     }
 
-    async function pushIncidentToGoogleSheet(record, endDate, endTime) {
+    async function sendToGoogleSheet(payload) {
       const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
       if (!webhookUrl) return false;
-
-      const payload = {
-        id: record.id,
-        route: record.route || "",
-        date: formatDateVN(record.date),
-        type: record.type || "",
-        source: record.source || "",
-        km: formatKmWithDirection(record.km, record.direction),
-        watcher: record.watcher || "",
-        detectedTime: record.detectedTime || "",
-        approachUnit: record.approachUnit || "",
-        reportedTime: record.reportedTime || "",
-        acceptedTime: record.acceptedTime || "",
-        accessTime: record.accessTime || "",
-        accessDate: formatDateVN(record.accessDate),
-        endTime: endTime || "",
-        endDate: formatDateVN(endDate),
-        closer: record.closer || "",
-        note: record.note || "",
-        photoUrl: record.photoUrl || ""
-      };
 
       try {
         const response = await fetch(webhookUrl, {
@@ -1350,6 +1442,32 @@ async function cancelIncident(record, button = null) {
         }
         throw err;
       }
+    }
+
+    async function pushIncidentToGoogleSheet(record, endDate, endTime) {
+      const payload = {
+        targetSheet: "SUCO",
+        id: record.id,
+        route: record.route || "",
+        date: formatDateVN(record.date),
+        type: record.type || "",
+        source: record.source || "",
+        km: formatKmWithDirection(record.km, record.direction),
+        watcher: record.watcher || "",
+        detectedTime: record.detectedTime || "",
+        approachUnit: record.approachUnit || "",
+        reportedTime: record.reportedTime || "",
+        acceptedTime: record.acceptedTime || "",
+        accessTime: record.accessTime || "",
+        accessDate: formatDateVN(record.accessDate),
+        endTime: endTime || "",
+        endDate: formatDateVN(endDate),
+        closer: record.closer || "",
+        note: record.note || "",
+        photoUrl: record.photoUrl || ""
+      };
+
+      return await sendToGoogleSheet(payload);
     }
 
     async function finishIncident(record, button = null) {
@@ -1962,11 +2080,350 @@ async function cancelIncident(record, button = null) {
       renderIncidentHandoverTable("ho-body-pending", pendingItems, state.pendingManual, "pendingManual");
     }
 
+    const openSignIds = new Set();
+
+    function buildSignSheetPayload(item) {
+      return {
+        targetSheet: "BIENBAO",
+        action: "upsert",
+        id: item.id,
+        name: item.name || "",
+        startDate: formatDateVN(item.startDate),
+        startTime: item.startTime || "",
+        endDate: formatDateVN(item.endDate),
+        endTime: item.endTime || "",
+        content: item.content || "",
+        reason: item.reason || "",
+        note: item.note || ""
+      };
+    }
+
+    function renderSignLogs() {
+      const q = document.getElementById("bb-search").value.trim().toLocaleLowerCase("vi");
+      const items = signLogs
+        .filter(it => [it.name, it.content, it.reason, it.note, it.startDate].join(" ").toLocaleLowerCase("vi").includes(q))
+        .sort((a, b) => {
+          const aOpen = a.state !== "done";
+          const bOpen = b.state !== "done";
+          if (aOpen !== bOpen) return aOpen ? -1 : 1;
+          return String(b.createdAt || b.startDate || "").localeCompare(String(a.createdAt || a.startDate || ""));
+        });
+
+      document.getElementById("bb-count").textContent = `${items.length} mục`;
+      const list = document.getElementById("bb-list");
+      list.innerHTML = items.map(it => {
+        const isDone = it.state === "done";
+        const isOpen = openSignIds.has(it.id) ? "open" : "";
+        return `
+        <article class="incident-card">
+          <div class="incident-card-top">
+            <div>
+              <div class="incident-title">${escapeHTML(it.name)}</div>
+              <div class="incident-id">${formatDate(it.startDate)} (${escapeHTML(it.startTime || "—")}) → ${formatDate(it.endDate)} (${escapeHTML(it.endTime || "—")})</div>
+              <div class="detail-value" style="margin-top:6px"><strong>Nội dung:</strong> ${escapeHTML(it.content)}</div>
+              ${it.reason ? `<div class="image-hint" style="margin-top:4px">Nguyên nhân: ${escapeHTML(it.reason)}</div>` : ""}
+              ${it.note ? `<div class="image-hint" style="margin-top:2px">Ghi chú: ${escapeHTML(it.note)}</div>` : ""}
+            </div>
+            <div class="incident-actions">
+              <span class="status-badge ${isDone ? "done" : "progress"}">${isDone ? "Đã kết thúc" : "Đang phát"}</span>
+              ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-bb="${escapeHTML(it.id)}">✓ Kết thúc</button>`}
+              <button class="button button-danger button-small" type="button" data-del-bb="${escapeHTML(it.id)}">Xóa</button>
+            </div>
+          </div>
+
+          <details class="incident-details" data-bb-details="${escapeHTML(it.id)}" ${isOpen}>
+            <summary>Thông tin và chỉnh sửa biển báo</summary>
+            <div class="incident-fields">
+              <div class="detail">
+                <label>Tên Biển VMS &amp; Lý trình</label>
+                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="name">
+                  <option value="">Chọn tên biển VMS</option>
+                  ${[...new Set([...(settings.vmsNames || []), ...(it.name ? [it.name] : [])])].map(v => `<option value="${escapeHTML(v)}" ${it.name === v ? "selected" : ""}>${escapeHTML(v)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail"><label>Ngày BĐ</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startDate"></div>
+              <div class="detail"><label>TG bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startTime"></div>
+              <div class="detail"><label>Ngày KT</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endDate"></div>
+              <div class="detail"><label>TG kết thúc</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endTime"></div>
+              <div class="detail">
+                <label>Nội dung biển báo VMS</label>
+                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="content">
+                  <option value="">Chọn nội dung biển báo</option>
+                  ${[...new Set([...(settings.vmsContents || []), ...(it.content ? [it.content] : [])])].map(v => `<option value="${escapeHTML(v)}" ${it.content === v ? "selected" : ""}>${escapeHTML(v)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail"><label>Nguyên nhân phát biển</label><input value="${escapeHTML(it.reason || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="reason"></div>
+              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="note"></div>
+            </div>
+          </details>
+        </article>`;
+      }).join("");
+      document.getElementById("bb-empty").hidden = items.length > 0;
+
+      list.querySelectorAll("[data-bb-details]").forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (details.open) openSignIds.add(details.dataset.bbDetails);
+          else openSignIds.delete(details.dataset.bbDetails);
+        });
+      });
+
+      list.querySelectorAll("[data-bb-edit]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.bbEdit;
+          const key = inp.dataset.bbKey;
+          const val = inp.value;
+          try {
+            await signLogsCollection.doc(id).update({ [key]: val });
+            const item = signLogs.find(x => x.id === id);
+            if (item) {
+              const updatedItem = { ...item, [key]: val };
+              const pushed = await sendToGoogleSheet(buildSignSheetPayload(updatedItem));
+              showToast(pushed ? "Đã lưu và cập nhật trực tiếp trên sheet BIENBAO." : "Đã lưu thay đổi biển báo.");
+            } else {
+              showToast("Đã lưu thay đổi biển báo.");
+            }
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không lưu/cập nhật được biển báo trên Sheet: " + (err.message || ""));
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-done-bb]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = signLogs.find(x => x.id === btn.dataset.doneBb);
+          if (!item) return;
+          btn.disabled = true;
+          btn.textContent = "Đang xử lý...";
+          const now = new Date();
+          const endDate = item.endDate || localDateISO(now);
+          const endTime = item.endTime || now.toTimeString().slice(0, 5);
+          try {
+            await signLogsCollection.doc(item.id).update({
+              state: "done",
+              endDate,
+              endTime
+            });
+            const updatedItem = { ...item, state: "done", endDate, endTime };
+            const pushed = await sendToGoogleSheet(buildSignSheetPayload(updatedItem));
+            showToast(pushed ? "Đã kết thúc biển báo và cập nhật sheet BIENBAO." : "Đã kết thúc biển báo (chưa lưu URL Google Sheets).");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Lỗi kết thúc/đẩy Biển báo: " + (err.message || "Không xác định"));
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = "✓ Kết thúc";
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-del-bb]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await signLogsCollection.doc(btn.dataset.delBb).delete();
+            openSignIds.delete(btn.dataset.delBb);
+            showToast("Đã xóa mục Biển báo.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được mục Biển báo.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    const openDeviceIds = new Set();
+
+    function deviceStateLabel(state) {
+      if (state === "done") return "Đã Khắc Phục";
+      if (state === "tracking") return "Đang Theo Dõi";
+      return "Chưa Khắc Phục";
+    }
+
+    function buildDeviceSheetPayload(item) {
+      return {
+        targetSheet: "THIETBI",
+        action: "upsert",
+        id: item.id,
+        route: item.route || "",
+        category: item.category || "",
+        date: formatDateVN(item.date),
+        time: item.time || "",
+        km: item.km || "",
+        issueType: item.issueType || "",
+        detail: item.detail || "",
+        stateLabel: deviceStateLabel(item.state),
+        handlerUnit: item.handlerUnit || "",
+        coordUnit: item.coordUnit || "",
+        fixDate: formatDateVN(item.fixDate),
+        fixTime: item.fixTime || "",
+        note: item.note || ""
+      };
+    }
+
+    function renderDeviceLogs() {
+      const q = document.getElementById("tb-search").value.trim().toLocaleLowerCase("vi");
+      const items = deviceLogs
+        .filter(it => [it.route, it.category, it.km, it.issueType, it.detail, it.handlerUnit, it.coordUnit, it.note, it.date].join(" ").toLocaleLowerCase("vi").includes(q))
+        .sort((a, b) => {
+          const rank = s => (s === "done" ? 2 : s === "tracking" ? 1 : 0);
+          if (rank(a.state) !== rank(b.state)) return rank(a.state) - rank(b.state);
+          return String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || ""));
+        });
+
+      document.getElementById("tb-count").textContent = `${items.length} thiết bị`;
+      const list = document.getElementById("tb-list");
+      list.innerHTML = items.map(it => {
+        const isDone = it.state === "done";
+        const isOpen = openDeviceIds.has(it.id) ? "open" : "";
+        return `
+        <article class="incident-card">
+          <div class="incident-card-top">
+            <div>
+              <div class="incident-title">${escapeHTML(it.category)} · ${escapeHTML(it.km)} · ${escapeHTML(it.issueType)}</div>
+              <div class="incident-id">${escapeHTML(it.route)} · PH: ${formatDate(it.date)} ${escapeHTML(it.time || "")}${it.detail ? ` · ${escapeHTML(it.detail)}` : ""}</div>
+              <div class="image-hint" style="margin-top:4px">Đơn vị xử lý: ${escapeHTML(it.handlerUnit || "—")}${it.coordUnit ? ` · Phối hợp: ${escapeHTML(it.coordUnit)}` : ""}</div>
+              ${it.fixDate || it.fixTime ? `<div class="image-hint" style="margin-top:2px">Khắc phục xong: ${formatDate(it.fixDate)} ${escapeHTML(it.fixTime || "")}</div>` : ""}
+              ${it.note ? `<div class="image-hint" style="margin-top:2px">Ghi chú: ${escapeHTML(it.note)}</div>` : ""}
+            </div>
+            <div class="incident-actions">
+              <span class="status-badge ${isDone ? "done" : it.state === "tracking" ? "progress" : "open"}">${deviceStateLabel(it.state)}</span>
+              ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-tb="${escapeHTML(it.id)}">✓ Kết thúc</button>`}
+              <button class="button button-danger button-small" type="button" data-del-tb="${escapeHTML(it.id)}">Xóa</button>
+            </div>
+          </div>
+
+          <details class="incident-details" data-tb-details="${escapeHTML(it.id)}" ${isOpen}>
+            <summary>Thông tin và chỉnh sửa thiết bị</summary>
+            <div class="incident-fields">
+              <div class="detail">
+                <label>Vị trí (Tuyến)</label>
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="route">
+                  <option value="">Chọn tuyến</option>
+                  ${(settings.routes || []).map(r => `<option value="${escapeHTML(r)}" ${it.route === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail"><label>Nội dung (Thiết bị)</label><input value="${escapeHTML(it.category || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="category"></div>
+              <div class="detail"><label>Ngày phát hiện</label><input type="date" value="${escapeHTML(it.date || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="date"></div>
+              <div class="detail"><label>Thời gian PH</label><input type="time" value="${escapeHTML(it.time || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="time"></div>
+              <div class="detail"><label>Lý trình sự cố</label><input value="${escapeHTML(it.km || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="km"></div>
+              <div class="detail"><label>Loại sự cố</label><input value="${escapeHTML(it.issueType || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="issueType"></div>
+              <div class="detail"><label>Mô tả Chi tiết</label><input value="${escapeHTML(it.detail || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="detail"></div>
+              <div class="detail"><label>Đơn vị xử lý (khắc phục)</label><input value="${escapeHTML(it.handlerUnit || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="handlerUnit"></div>
+              <div class="detail">
+                <label>Đơn vị phối hợp</label>
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="coordUnit">
+                  <option value="">Chọn đơn vị</option>
+                  ${[...new Set([...(settings.deviceUnits || []), ...(it.coordUnit ? [it.coordUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.coordUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail"><label>Ngày khắc phục xong</label><input type="date" value="${escapeHTML(it.fixDate || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixDate"></div>
+              <div class="detail"><label>Thời gian KP</label><input type="time" value="${escapeHTML(it.fixTime || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixTime"></div>
+              ${isDone ? "" : `<div class="detail">
+                <label>Trạng thái</label>
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="state">
+                  <option value="open" ${it.state === "open" || !it.state ? "selected" : ""}>Chưa Khắc Phục</option>
+                  <option value="tracking" ${it.state === "tracking" ? "selected" : ""}>Đang Theo Dõi</option>
+                </select>
+              </div>`}
+              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="note"></div>
+            </div>
+          </details>
+        </article>`;
+      }).join("");
+      document.getElementById("tb-empty").hidden = items.length > 0;
+
+      list.querySelectorAll("[data-tb-details]").forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (details.open) openDeviceIds.add(details.dataset.tbDetails);
+          else openDeviceIds.delete(details.dataset.tbDetails);
+        });
+      });
+
+      list.querySelectorAll("[data-tb-edit]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.tbEdit;
+          const key = inp.dataset.tbKey;
+          const val = inp.value;
+          try {
+            await deviceLogsCollection.doc(id).update({ [key]: val });
+            const item = deviceLogs.find(x => x.id === id);
+            if (item) {
+              const updatedItem = { ...item, [key]: val };
+              const pushed = await sendToGoogleSheet(buildDeviceSheetPayload(updatedItem));
+              showToast(pushed ? "Đã lưu và cập nhật trực tiếp trên sheet THIETBI." : "Đã lưu thay đổi thiết bị.");
+            } else {
+              showToast("Đã lưu thay đổi thiết bị.");
+            }
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không lưu/cập nhật được thiết bị trên Sheet: " + (err.message || ""));
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-done-tb]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = deviceLogs.find(x => x.id === btn.dataset.doneTb);
+          if (!item) return;
+          btn.disabled = true;
+          btn.textContent = "Đang xử lý...";
+          const now = new Date();
+          const fixDate = item.fixDate || localDateISO(now);
+          const fixTime = item.fixTime || now.toTimeString().slice(0, 5);
+          try {
+            await deviceLogsCollection.doc(item.id).update({
+              state: "done",
+              fixDate,
+              fixTime
+            });
+            const updatedItem = { ...item, state: "done", fixDate, fixTime };
+            const pushed = await sendToGoogleSheet(buildDeviceSheetPayload(updatedItem));
+            showToast(pushed ? "Đã kết thúc (Đã Khắc Phục) và cập nhật sheet THIETBI." : "Đã kết thúc thiết bị.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Lỗi cập nhật/đẩy thiết bị: " + (err.message || "Không xác định"));
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = "✓ Kết thúc";
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-del-tb]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await deviceLogsCollection.doc(btn.dataset.delTb).delete();
+            openDeviceIds.delete(btn.dataset.delTb);
+            showToast("Đã xóa mục Thiết bị.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được mục Thiết bị.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderEquipment() {
+      renderSignLogs();
+      renderDeviceLogs();
+    }
+
     function renderAll() {
       renderDashboard();
       renderActive();
       renderCompleted();
       renderHandover();
+      renderEquipment();
     }
 
     function navigate(page) {
@@ -1983,6 +2440,7 @@ async function cancelIncident(record, button = null) {
         active:"Sự cố đang diễn ra",
         completed:"Sự cố đã hoàn thành",
         handover:"Báo cáo giao ca",
+        equipment:"Biển Báo & Thiết bị",
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
@@ -1993,6 +2451,8 @@ async function cancelIncident(record, button = null) {
 
     function subscribeToFirestore() {
       if (unsubscribeIncidents) unsubscribeIncidents();
+      if (unsubscribeSignLogs) unsubscribeSignLogs();
+      if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
       if (unsubscribeSettings) unsubscribeSettings();
 
       unsubscribeIncidents = incidentsCollection.onSnapshot(snapshot => {
@@ -2008,6 +2468,16 @@ async function cancelIncident(record, button = null) {
         console.error("Firestore incidents:",error);
         showConnectionError("Không tải được sự cố. Hãy kiểm tra Firestore Database và Rules.");
       });
+
+      unsubscribeSignLogs = signLogsCollection.onSnapshot(snapshot => {
+        signLogs = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        renderSignLogs();
+      }, error => console.error("Firestore signLogs:", error));
+
+      unsubscribeDeviceLogs = deviceLogsCollection.onSnapshot(snapshot => {
+        deviceLogs = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        renderDeviceLogs();
+      }, error => console.error("Firestore deviceLogs:", error));
 
       unsubscribeSettings = settingsDocument.onSnapshot(async snapshot => {
         if (!snapshot.exists) {
@@ -2028,6 +2498,9 @@ async function cancelIncident(record, button = null) {
           approachUnits:Array.isArray(data.approachUnits) ? data.approachUnits : [],
           handoverStaff:Array.isArray(data.handoverStaff) ? data.handoverStaff : [],
           shiftLeaders:Array.isArray(data.shiftLeaders) ? data.shiftLeaders : [],
+          vmsNames:Array.isArray(data.vmsNames) ? data.vmsNames : [],
+          vmsContents:Array.isArray(data.vmsContents) ? data.vmsContents : [],
+          deviceUnits:Array.isArray(data.deviceUnits) ? data.deviceUnits : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : ""
         };
 
@@ -2145,6 +2618,104 @@ async function cancelIncident(record, button = null) {
         btn.disabled = false;
       }
     });
+    document.querySelectorAll("[data-eq-tab]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.eqTab;
+        document.querySelectorAll("[data-eq-tab]").forEach(b => b.classList.toggle("active", b.dataset.eqTab === tab));
+        document.getElementById("eq-panel-bienbao").classList.toggle("active", tab === "bienbao");
+        document.getElementById("eq-panel-thietbi").classList.toggle("active", tab === "thietbi");
+      });
+    });
+
+    document.getElementById("bb-search").addEventListener("input", renderSignLogs);
+    document.getElementById("tb-search").addEventListener("input", renderDeviceLogs);
+
+    document.getElementById("bienbao-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const form = event.currentTarget;
+      const btn = document.getElementById("bb-submit-btn");
+      const data = new FormData(form);
+      const endDateVal = data.get("endDate") || "";
+      const endTimeVal = data.get("endTime") || "";
+      const isDone = Boolean(endDateVal && endTimeVal);
+      const record = {
+        id: `BB-${Date.now().toString().slice(-8)}`,
+        name: String(data.get("name") || "").trim(),
+        startDate: data.get("startDate"),
+        startTime: data.get("startTime"),
+        endDate: endDateVal,
+        endTime: endTimeVal,
+        content: String(data.get("content") || "").trim(),
+        reason: String(data.get("reason") || "").trim(),
+        note: String(data.get("note") || "").trim(),
+        state: isDone ? "done" : "open",
+        createdAt: new Date().toISOString(),
+        createdBy: currentUser.uid
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      try {
+        await signLogsCollection.doc(record.id).set(record);
+        if (!isDone) openSignIds.add(record.id);
+        const pushed = await sendToGoogleSheet(buildSignSheetPayload(record));
+        form.reset();
+        document.getElementById("bb-start-date").value = localDateISO();
+        showToast(pushed ? "Đã lưu Biển báo và đẩy sang sheet BIENBAO." : "Đã lưu Biển báo (chưa lưu URL Google Sheets).");
+      } catch (err) {
+        console.error(err);
+        showConnectionError("Lỗi lưu/đẩy Biển báo: " + (err.message || "Không xác định"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu Biển báo";
+      }
+    });
+
+    document.getElementById("thietbi-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const form = event.currentTarget;
+      const btn = document.getElementById("tb-submit-btn");
+      const data = new FormData(form);
+      const record = {
+        id: `TB-${Date.now().toString().slice(-8)}`,
+        route: data.get("route"),
+        category: String(data.get("category") || "").trim(),
+        date: data.get("date"),
+        time: data.get("time"),
+        km: String(data.get("km") || "").trim(),
+        issueType: String(data.get("issueType") || "").trim(),
+        detail: String(data.get("detail") || "").trim(),
+        state: data.get("state") || "open",
+        handlerUnit: String(data.get("handlerUnit") || "").trim(),
+        coordUnit: String(data.get("coordUnit") || "").trim(),
+        fixDate: data.get("fixDate") || "",
+        fixTime: data.get("fixTime") || "",
+        note: String(data.get("note") || "").trim(),
+        createdAt: new Date().toISOString(),
+        createdBy: currentUser.uid
+      };
+
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      try {
+        await deviceLogsCollection.doc(record.id).set(record);
+        openDeviceIds.add(record.id);
+        const pushed = await sendToGoogleSheet(buildDeviceSheetPayload(record));
+        form.reset();
+        document.getElementById("tb-date").value = localDateISO();
+        document.getElementById("tb-handler").value = "TMC Vạn Thiện";
+        showToast(pushed ? "Đã lưu thiết bị và đẩy sang sheet THIETBI." : "Đã lưu thiết bị (chưa lưu URL Google Sheets).");
+      } catch (err) {
+        console.error(err);
+        showConnectionError("Lỗi lưu/đẩy Thiết bị: " + (err.message || "Không xác định"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu Thiết bị";
+      }
+    });
+
     document.getElementById("signout-button").addEventListener("click",() => auth.signOut());
 
     document.getElementById("login-form").addEventListener("submit",async event => {
@@ -2203,6 +2774,8 @@ async function cancelIncident(record, button = null) {
         document.getElementById("photo-preview").hidden = true;
         document.getElementById("remove-photo").hidden = true;
         document.getElementById("date").value = localDateISO();
+      document.getElementById("bb-start-date").value = localDateISO();
+      document.getElementById("tb-date").value = localDateISO();
       },0);
     });
 
@@ -2278,9 +2851,15 @@ async function cancelIncident(record, button = null) {
       if (!user) {
         if (unsubscribeIncidents) unsubscribeIncidents();
         if (unsubscribeSettings) unsubscribeSettings();
+        if (unsubscribeSignLogs) unsubscribeSignLogs();
+        if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
         unsubscribeIncidents = null;
+        unsubscribeSignLogs = null;
+        unsubscribeDeviceLogs = null;
         unsubscribeSettings = null;
         incidents = [];
+        signLogs = [];
+        deviceLogs = [];
         renderAll();
         return;
       }
