@@ -1619,24 +1619,35 @@ async function cancelIncident(record, button = null) {
 
       container.querySelectorAll("[data-photo-id]").forEach(input => {
         input.addEventListener("change", async () => {
+          const id = input.dataset.photoId;
           const files = Array.from(input.files || []);
           if (!files.length) return;
-          const existing = incidents.find(x => x.id === input.dataset.photoId);
           input.disabled = true;
           try {
             const uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
-            const mergedUrls = [...getItemPhotoUrls(existing), ...uploaded.map(u => u.photoUrl)];
-            const existingIds = Array.isArray(existing?.photoPublicIds) ? existing.photoPublicIds : (existing?.photoPublicId ? [existing.photoPublicId] : []);
+            const snap = await incidentsCollection.doc(id).get();
+            const fresh = snap.exists ? snap.data() : incidents.find(x => x.id === id);
+            const mergedUrls = [...getItemPhotoUrls(fresh), ...uploaded.map(u => u.photoUrl)];
+            const existingIds = Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : (fresh?.photoPublicId ? [fresh.photoPublicId] : []);
             const mergedIds = [...existingIds, ...uploaded.map(u => u.photoPublicId)];
-            const mergedTokens = [...(Array.isArray(existing?.photoDeleteTokens) ? existing.photoDeleteTokens : []), ...uploaded.map(u => u.deleteToken || "")];
-            await updateIncident(input.dataset.photoId, {
+            const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...uploaded.map(u => u.deleteToken || "")];
+            await updateIncident(id, {
               photoUrl: mergedUrls[0] || "",
               photoUrls: mergedUrls,
               photoPublicId: mergedIds[0] || "",
               photoPublicIds: mergedIds,
               photoDeleteTokens: mergedTokens
             });
-            showToast(`Đã tải lên ${uploaded.length} ảnh và đồng bộ cho các máy.`);
+            const local = incidents.find(x => x.id === id);
+            if (local) {
+              local.photoUrl = mergedUrls[0] || "";
+              local.photoUrls = mergedUrls;
+              local.photoPublicId = mergedIds[0] || "";
+              local.photoPublicIds = mergedIds;
+              local.photoDeleteTokens = mergedTokens;
+              renderAll();
+            }
+            showToast(`Đã thêm ${uploaded.length} ảnh và đồng bộ cho các máy.`);
           } catch (error) {
             console.error(error);
             showToast(error.message || "Không tải được ảnh lên Cloudinary.");
@@ -1709,26 +1720,10 @@ async function cancelIncident(record, button = null) {
         return { filename, blob };
       }));
 
-      if (window.top !== window.self) {
-        throw new Error("Khung xem trước không hỗ trợ tạo thư mục. Hãy mở trang web ở tab trình duyệt riêng (meck980.github.io hoặc file HTML đã tải) để lưu ảnh vào thư mục.");
-      }
-
       let saved = false;
-      if (typeof window.showDirectoryPicker === "function") {
+      if (window.top === window.self && typeof window.showDirectoryPicker === "function") {
         try {
-          let rootDir = window._savedPhotoBaseDir || null;
-          if (rootDir) {
-            try {
-              const perm = await rootDir.queryPermission({ mode: "readwrite" });
-              if (perm !== "granted") rootDir = null;
-            } catch (_) {
-              rootDir = null;
-            }
-          }
-          if (!rootDir) {
-            rootDir = await window.showDirectoryPicker({ mode: "readwrite", startIn: "downloads" });
-            window._savedPhotoBaseDir = rootDir;
-          }
+          const rootDir = await window.showDirectoryPicker({ mode: "readwrite", startIn: "downloads" });
           const targetDir = await rootDir.getDirectoryHandle(folderName, { create: true });
           for (const { filename, blob } of blobs) {
             const fh = await targetDir.getFileHandle(filename, { create: true });
@@ -2998,7 +2993,24 @@ async function cancelIncident(record, button = null) {
               <div class="detail"><label>Thời gian hoàn thành</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="endTime" ${isDone ? "disabled" : ""}></div>
               <div class="detail"><label>Nội dung / Phương án</label><input value="${escapeHTML(it.content || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="content" ${isDone ? "disabled" : ""}></div>
               <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="note" ${isDone ? "disabled" : ""}></div>
-              ${isDone ? "" : `<div class="detail"><label>Thêm ảnh hiện trường (chọn nhiều ảnh)</label><input type="file" accept="image/*" multiple data-mt-photo="${escapeHTML(it.id)}"></div>`}
+              <div class="detail" style="grid-column:1/-1">
+                <label>Ảnh hiện trường (${getItemPhotoUrls(it).length})</label>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                  ${getItemPhotoUrls(it).length
+                    ? getItemPhotoUrls(it).map((u, idx) => `
+                      <div style="position:relative;display:inline-block">
+                        <a href="${escapeHTML(u)}" target="_blank" rel="noopener">
+                          <img src="${escapeHTML(u)}" alt="Ảnh hiện trường ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+                        </a>
+                        ${isDone ? "" : `<button type="button" data-mt-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>`}
+                      </div>`).join("")
+                    : '<span class="image-hint">Chưa có ảnh</span>'}
+                </div>
+                ${isDone ? "" : `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input type="file" accept="image/*" multiple data-mt-photo="${escapeHTML(it.id)}" id="mt-file-${escapeHTML(it.id)}" style="display:none">
+                  <label for="mt-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh (chọn 1 hoặc nhiều)</label>
+                </div>`}
+              </div>
             </div>
           </details>
         </article>`;
@@ -3020,7 +3032,8 @@ async function cancelIncident(record, button = null) {
           if (existing && existing.state === "done") return;
           const key = inp.dataset.mtKey;
           try {
-            await maintenanceLogsCollection.doc(id).update({ [key]: inp.value });
+            await maintenanceLogsCollection.doc(id).set({ [key]: inp.value }, { merge: true });
+            if (existing) existing[key] = inp.value;
             showToast("Đã lưu thay đổi Duy tu & Bảo dưỡng.");
           } catch (err) {
             console.error(err);
@@ -3071,19 +3084,28 @@ async function cancelIncident(record, button = null) {
           inp.disabled = true;
           try {
             const uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
+            const snap = await maintenanceLogsCollection.doc(id).get();
+            const fresh = snap.exists ? snap.data() : existing;
             const newUrls = uploaded.map(u => u.photoUrl);
             const newIds = uploaded.map(u => u.photoPublicId);
             const newTokens = uploaded.map(u => u.deleteToken || "");
-            const mergedUrls = [...getItemPhotoUrls(existing), ...newUrls];
-            const mergedIds = [...(Array.isArray(existing?.photoPublicIds) ? existing.photoPublicIds : []), ...newIds];
-            const mergedTokens = [...(Array.isArray(existing?.photoDeleteTokens) ? existing.photoDeleteTokens : []), ...newTokens];
+            const mergedUrls = [...getItemPhotoUrls(fresh), ...newUrls];
+            const mergedIds = [...(Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : []), ...newIds];
+            const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...newTokens];
             await maintenanceLogsCollection.doc(id).set({
-              ...(existing || {}),
+              ...(fresh || {}),
               photoUrl: mergedUrls[0] || "",
               photoUrls: mergedUrls,
               photoPublicIds: mergedIds,
               photoDeleteTokens: mergedTokens
             }, { merge: true });
+            if (existing) {
+              existing.photoUrl = mergedUrls[0] || "";
+              existing.photoUrls = mergedUrls;
+              existing.photoPublicIds = mergedIds;
+              existing.photoDeleteTokens = mergedTokens;
+              renderMaintenance();
+            }
             showToast(`Đã thêm ${uploaded.length} ảnh hiện trường.`);
           } catch (err) {
             console.error(err);
@@ -3091,6 +3113,40 @@ async function cancelIncident(record, button = null) {
           } finally {
             inp.disabled = false;
             inp.value = "";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-mt-del-photo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.mtDelPhoto;
+          const idx = Number(btn.dataset.photoIdx);
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (!existing || existing.state === "done") return;
+          const urls = getItemPhotoUrls(existing);
+          const ids = Array.isArray(existing.photoPublicIds) ? [...existing.photoPublicIds] : [];
+          const tokens = Array.isArray(existing.photoDeleteTokens) ? [...existing.photoDeleteTokens] : [];
+          const tokenToDelete = tokens[idx];
+          urls.splice(idx, 1);
+          if (idx < ids.length) ids.splice(idx, 1);
+          if (idx < tokens.length) tokens.splice(idx, 1);
+          try {
+            if (tokenToDelete) await deleteFromCloudinaryByTokens([tokenToDelete]);
+            await maintenanceLogsCollection.doc(id).set({
+              photoUrl: urls[0] || "",
+              photoUrls: urls,
+              photoPublicIds: ids,
+              photoDeleteTokens: tokens
+            }, { merge: true });
+            existing.photoUrl = urls[0] || "";
+            existing.photoUrls = urls;
+            existing.photoPublicIds = ids;
+            existing.photoDeleteTokens = tokens;
+            renderMaintenance();
+            showToast("Đã xóa ảnh.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh.");
           }
         });
       });
