@@ -1699,6 +1699,65 @@ async function cancelIncident(record, button = null) {
       return deleted;
     }
 
+    async function saveMaintenancePhotosToDriveAndPurge(item) {
+      const urls = getItemPhotoUrls(item);
+      if (!urls.length) {
+        showToast("Sự kiện này chưa có ảnh để lưu.");
+        return;
+      }
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!webhookUrl) {
+        throw new Error("Chưa lưu URL Google Apps Script trong mục Cài đặt.");
+      }
+
+      const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
+      const rawKm = cleanPart(item.km || "Chua_ro_KM");
+      const rawDate = item.startDate || item.date || (item.createdAt ? String(item.createdAt).slice(0, 10) : "");
+      const datePart = formatDateVN(rawDate).replace(/\//g, "-");
+      const folderName = [rawKm, datePart].filter(Boolean).join("_") || "DuyTu";
+
+      const pushed = await sendToGoogleSheet({
+        action: "saveMaintenancePhoto",
+        folderId: "1t5R1oIg8RKDPvSU0RaUIXCvPSv7zdSdG",
+        folderName,
+        km: rawKm,
+        title: String(item.title || "").trim(),
+        route: String(item.route || "").trim(),
+        date: datePart,
+        time: String(item.startTime || "").trim(),
+        photoUrl: urls[0],
+        photoUrls: urls
+      });
+      if (!pushed) {
+        throw new Error("Không gửi được yêu cầu lưu ảnh sang Google Drive.");
+      }
+
+      await deleteFromCloudinaryByTokens(item.photoDeleteTokens || []);
+
+      await maintenanceLogsCollection.doc(item.id).set({
+        photoUrl: "",
+        photoUrls: [],
+        photoPublicId: "",
+        photoPublicIds: [],
+        photoDeleteTokens: []
+      }, { merge: true });
+      if (item.fieldReportId) {
+        try {
+          await fieldReportsCollection.doc(item.fieldReportId).set({
+            photoUrl: "",
+            photoUrls: []
+          }, { merge: true });
+        } catch (_) {}
+      }
+
+      item.photoUrl = "";
+      item.photoUrls = [];
+      item.photoPublicIds = [];
+      item.photoDeleteTokens = [];
+      renderMaintenance();
+      showToast(`Đã lưu ${urls.length} ảnh vào thư mục "${folderName}" trên Google Drive và xóa dữ liệu tạm.`);
+    }
+
     async function saveAndPurgeEventPhotos(item, { collectionRef, fieldReportId, noFolder = false } = {}) {
       const urls = getItemPhotoUrls(item);
       if (!urls.length) {
@@ -1713,7 +1772,7 @@ async function cancelIncident(record, button = null) {
       const datePart = formatDateVN(rawDate).replace(/\//g, "-");
       const folderName = [rawKm, datePart].filter(Boolean).join("_") || "AnhSuKien";
       const fileBase = noFolder
-        ? ([rawType, rawKm, datePart].filter(Boolean).join("_") || "AnhSuCo")
+        ? ([rawType, rawKm].filter(Boolean).join("_") || "AnhSuCo")
         : folderName;
 
       const blobs = await Promise.all(urls.map(async (url, idx) => {
@@ -3165,7 +3224,7 @@ async function cancelIncident(record, button = null) {
           const prevText = btn.textContent;
           btn.textContent = "Đang xuất...";
           try {
-            await saveAndPurgeEventPhotos(item, { collectionRef: maintenanceLogsCollection, fieldReportId: item.fieldReportId });
+            await saveMaintenancePhotosToDriveAndPurge(item);
           } catch (err) {
             if (err && err.name === "AbortError") {
               showToast("Đã hủy xuất ảnh.");
