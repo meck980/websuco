@@ -1716,7 +1716,19 @@ async function cancelIncident(record, button = null) {
       let saved = false;
       if (typeof window.showDirectoryPicker === "function") {
         try {
-          const rootDir = await window.showDirectoryPicker({ mode: "readwrite" });
+          let rootDir = window._savedPhotoBaseDir || null;
+          if (rootDir) {
+            try {
+              const perm = await rootDir.queryPermission({ mode: "readwrite" });
+              if (perm !== "granted") rootDir = null;
+            } catch (_) {
+              rootDir = null;
+            }
+          }
+          if (!rootDir) {
+            rootDir = await window.showDirectoryPicker({ mode: "readwrite", startIn: "downloads" });
+            window._savedPhotoBaseDir = rootDir;
+          }
           const targetDir = await rootDir.getDirectoryHandle(folderName, { create: true });
           for (const { filename, blob } of blobs) {
             const fh = await targetDir.getFileHandle(filename, { create: true });
@@ -1838,12 +1850,18 @@ async function cancelIncident(record, button = null) {
       }
 
       try {
+        const finishedAt = now.toISOString();
         await updateIncident(record.id, {
           status:"done",
           endDate,
           endTime,
-          finishedAt:now.toISOString()
+          finishedAt
         });
+        record.status = "done";
+        record.endDate = endDate;
+        record.endTime = endTime;
+        record.finishedAt = finishedAt;
+        renderAll();
 
         let pushedToSheet = false;
         try {
@@ -3021,11 +3039,15 @@ async function cancelIncident(record, button = null) {
           const endDate = item.endDate || localDateISO(now);
           const endTime = item.endTime || now.toTimeString().slice(0, 5);
           try {
-            await maintenanceLogsCollection.doc(item.id).update({
+            await maintenanceLogsCollection.doc(item.id).set({
               state: "done",
               endDate,
               endTime
-            });
+            }, { merge: true });
+            item.state = "done";
+            item.endDate = endDate;
+            item.endTime = endTime;
+            renderMaintenance();
             showToast("Đã hoàn thành hạng mục Duy tu & Bảo dưỡng.");
           } catch (err) {
             console.error(err);
