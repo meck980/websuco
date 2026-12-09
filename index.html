@@ -1600,7 +1600,7 @@ async function cancelIncident(record, button = null) {
           const prevText = button.textContent;
           button.textContent = "Đang lưu...";
           try {
-            await saveAndPurgeEventPhotos(item, { collectionRef: incidentsCollection });
+            await saveAndPurgeEventPhotos(item, { collectionRef: incidentsCollection, noFolder: true });
           } catch (err) {
             if (err && err.name === "AbortError") {
               showToast("Đã hủy lưu ảnh.");
@@ -1699,24 +1699,30 @@ async function cancelIncident(record, button = null) {
       return deleted;
     }
 
-    async function saveAndPurgeEventPhotos(item, { collectionRef, fieldReportId } = {}) {
+    async function saveAndPurgeEventPhotos(item, { collectionRef, fieldReportId, noFolder = false } = {}) {
       const urls = getItemPhotoUrls(item);
       if (!urls.length) {
         showToast("Sự kiện này chưa có ảnh để lưu.");
         return;
       }
 
-      const rawKm = String(item.km || "Chua_ro_KM").trim().replace(/[\\/:*?"<>|]/g, "-");
+      const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
+      const rawKm = cleanPart(item.km || "Chua_ro_KM");
+      const rawType = cleanPart(item.type || "");
       const rawDate = item.date || item.startDate || (item.createdAt ? String(item.createdAt).slice(0, 10) : "");
       const datePart = formatDateVN(rawDate).replace(/\//g, "-");
       const folderName = [rawKm, datePart].filter(Boolean).join("_") || "AnhSuKien";
+      const fileBase = noFolder
+        ? ([rawType, rawKm, datePart].filter(Boolean).join("_") || "AnhSuCo")
+        : folderName;
 
       const blobs = await Promise.all(urls.map(async (url, idx) => {
         const res = await fetch(url);
         if (!res.ok) throw new Error(`Không tải được ảnh ${idx + 1} từ Cloudinary.`);
         const blob = await res.blob();
         const ext = (blob.type && blob.type.split("/")[1]) ? blob.type.split("/")[1].replace("jpeg", "jpg") : "jpg";
-        const filename = `${folderName}_${idx + 1}.${ext}`;
+        const suffix = urls.length > 1 ? `_${idx + 1}` : "";
+        const filename = `${fileBase}${suffix}.${ext}`;
         return { filename, blob };
       }));
 
@@ -1724,7 +1730,7 @@ async function cancelIncident(record, button = null) {
       if (window.top === window.self && typeof window.showDirectoryPicker === "function") {
         try {
           const rootDir = await window.showDirectoryPicker({ mode: "readwrite", startIn: "downloads" });
-          const targetDir = await rootDir.getDirectoryHandle(folderName, { create: true });
+          const targetDir = noFolder ? rootDir : await rootDir.getDirectoryHandle(folderName, { create: true });
           for (const { filename, blob } of blobs) {
             const fh = await targetDir.getFileHandle(filename, { create: true });
             const writable = await fh.createWritable();
@@ -1772,7 +1778,7 @@ async function cancelIncident(record, button = null) {
         } catch (_) {}
       }
 
-      showToast(`Đã lưu ${blobs.length} ảnh vào thư mục "${folderName}" và xóa ảnh khỏi sự kiện & Cloudinary.`);
+      showToast(noFolder ? `Đã lưu ${blobs.length} ảnh (${fileBase}) và xóa ảnh khỏi sự cố.` : `Đã lưu ${blobs.length} ảnh vào thư mục "${folderName}" và xóa ảnh khỏi sự kiện & Cloudinary.`);
     }
 
     async function sendToGoogleSheet(payload) {
