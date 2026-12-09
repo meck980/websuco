@@ -108,6 +108,8 @@
       border-radius:8px; font-size:12px; font-weight:650; white-space:nowrap;
     }
     .button:disabled { opacity:.6; cursor:wait; }
+    .detail input:disabled, .detail select:disabled { opacity:.92; cursor:default; background:#f1f5f9; color:var(--text); border-color:var(--border); }
+    body.dark-theme .detail input:disabled, body.dark-theme .detail select:disabled { background:#1e293b; color:#e2e8f0; border-color:#334155; }
     .button-primary { color:#fff; background:var(--blue); }
     .button-primary:hover { background:#3566d6; }
     .button-secondary { color:var(--ink); background:var(--surface); border-color:var(--line); }
@@ -263,6 +265,19 @@
       border-radius:5px; background:var(--surface); color:var(--muted); font-size:10px; font-weight:650;
     }
     .time24-now:hover { border-color:var(--blue); color:var(--blue); }
+
+    .shift-export-wrap { position:relative; display:inline-block; }
+    .shift-export-menu {
+      position:absolute; right:0; top:calc(100% + 6px); min-width:215px; z-index:15;
+      background:var(--surface); border:1px solid var(--line); border-radius:10px;
+      box-shadow:var(--shadow); padding:6px; display:none;
+    }
+    .shift-export-menu.show { display:grid; gap:4px; }
+    .shift-export-menu button {
+      width:100%; padding:9px 11px; border:0; border-radius:7px; text-align:left;
+      background:transparent; color:var(--ink); font-size:12px; font-weight:600;
+    }
+    .shift-export-menu button:hover { background:var(--blue-soft); color:var(--blue); }
 
     .subtabs { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; }
     .subtab-btn {
@@ -441,6 +456,7 @@
         <button data-page="completed"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg></span><span class="nav-text">Sự cố đã hoàn thành</span></button>
         <button data-page="handover"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h6"/></svg></span><span class="nav-text">Báo cáo giao ca</span></button>
         <button data-page="equipment"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span><span class="nav-text">Biển Báo &amp; Thiết bị</span></button>
+        <button data-page="maintenance"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></span><span class="nav-text">Duy Tu &amp; Bảo Dưỡng</span></button>
       </nav>
       <nav class="nav nav-settings">
         <button data-page="settings"><span class="nav-icon"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="nav-text">Cài đặt</span></button>
@@ -516,7 +532,7 @@
                 <div class="field full">
                   <label for="photo">Ảnh sự cố</label>
                   <div class="image-field">
-                    <input class="field-input" style="max-width:300px" type="file" id="photo" accept="image/*">
+                    <input class="field-input" style="max-width:300px" type="file" id="photo" accept="image/*" multiple>
                     <img id="photo-preview" alt="Ảnh xem trước" hidden>
                     <button class="button button-secondary button-small" id="remove-photo" type="button" hidden>Xóa ảnh</button>
                   </div>
@@ -575,10 +591,15 @@
                 <option value="ca2">Ca 2 (14:00 – 22:00)</option>
                 <option value="ca3">Ca 3 (22:00 – 06:00)</option>
               </select>
-              <button class="button button-secondary" type="button" id="handover-copy-btn">Sao chép văn bản</button>
-              <button class="button button-secondary" type="button" id="handover-print-btn">In / Xuất PDF</button>
-              <button class="button button-success" type="button" id="handover-excel-btn">Xuất Excel (.xlsx)</button>
-              <button class="button button-primary" type="button" id="handover-save-btn">Lưu giao ca</button>
+              <button class="button button-success" type="button" id="handover-excel-btn">Xuất Báo Cáo Ngày</button>
+              <div class="shift-export-wrap">
+                <button class="button button-primary" type="button" id="handover-shift-btn">Xuất Báo Cáo Ca ▾</button>
+                <div class="shift-export-menu" id="handover-shift-menu">
+                  <button type="button" data-export-shift="ca1">Ca 1 (06:00 – 14:00)</button>
+                  <button type="button" data-export-shift="ca2">Ca 2 (14:00 – 22:00)</button>
+                  <button type="button" data-export-shift="ca3">Ca 3 (22:00 – 06:00)</button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -772,15 +793,11 @@
                   <div class="field"><label for="tb-issue">Loại sự cố <span class="required">*</span></label><input class="field-input" id="tb-issue" name="issueType" placeholder="Ví dụ: Hỏng thẻ nhớ / Mất kết nối" required></div>
                   <div class="field"><label for="tb-detail">Mô tả Chi tiết</label><input class="field-input" id="tb-detail" name="detail" placeholder="Ví dụ: Camera PTZ"></div>
                   <div class="field"><label for="tb-state">Trạng thái</label><select class="field-select" id="tb-state" name="state"><option value="open">Chưa Khắc Phục</option><option value="tracking">Đang Theo Dõi</option></select></div>
-                  <div class="field"><label for="tb-handler">Đơn vị xử lý</label><input class="field-input" id="tb-handler" name="handlerUnit" value="TMC Vạn Thiện" placeholder="Ví dụ: TMC Vạn Thiện"></div>
-                  <div class="field"><label for="tb-coord">Đơn vị phối hợp</label><select class="field-select" id="tb-coord" name="coordUnit"></select></div>
-                  <div class="field"><label for="tb-fix-date">Ngày khắc phục xong</label><input class="field-input" type="date" id="tb-fix-date" name="fixDate"></div>
-                  <div class="field"><label for="tb-fix-time">Thời gian KP</label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="tb-fix-time" name="fixTime"><button class="time24-now" type="button" data-now-for="tb-fix-time" title="Điền giờ hiện tại">Hiện tại</button></div></div>
                   <div class="field full"><label for="tb-note">Ghi chú</label><input class="field-input" id="tb-note" name="note" placeholder="Ghi chú thêm (nếu có)"></div>
                 </div>
                 <div class="form-actions">
                   <button class="button button-secondary" type="reset">Xóa nội dung</button>
-                  <button class="button button-primary" type="submit" id="tb-submit-btn">Lưu Thiết bị</button>
+                  <button class="button button-primary" type="submit" id="tb-submit-btn">Thêm thiết bị</button>
                 </div>
               </form>
             </section>
@@ -793,6 +810,99 @@
             </section>
             <div class="incident-list" id="tb-list"></div>
             <div class="empty-state" id="tb-empty" hidden>Chưa có dữ liệu Thiết bị.</div>
+          </div>
+        </section>
+
+        <section class="page" id="page-maintenance">
+          <div id="mt-main-view">
+          <div class="page-heading">
+            <div>
+              <h1>Duy Tu &amp; Bảo Dưỡng</h1>
+              <p class="subtitle">Quản lý kế hoạch, bảo dưỡng định kỳ và công tác duy tu trên tuyến.</p>
+            </div>
+            <button class="button button-primary" type="button" id="open-field-report-btn">Báo cáo Hiện trường</button>
+          </div>
+
+          <section class="stats-grid" id="mt-stats" style="margin-bottom:16px">
+            <div class="stat-card"><div class="stat-label">Tổng hạng mục</div><div class="stat-value" id="mt-stat-total">0</div></div>
+            <div class="stat-card"><div class="stat-label">Đang thực hiện</div><div class="stat-value" id="mt-stat-progress">0</div></div>
+            <div class="stat-card"><div class="stat-label">Đã hoàn thành</div><div class="stat-value" id="mt-stat-done">0</div></div>
+          </section>
+
+          <section class="panel" style="margin-bottom:13px">
+            <div class="panel-heading" style="margin:0;flex-wrap:wrap;gap:10px">
+              <div><div class="section-title">Danh sách Duy Tu &amp; Bảo Dưỡng</div><div class="section-subtitle" id="mt-count">0 hạng mục</div></div>
+              <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <input class="search-input" id="mt-search" type="search" placeholder="Tìm hạng mục, lý trình...">
+                <select class="filter-select" id="mt-status-filter">
+                  <option value="all">Tất cả (Đang thực hiện &amp; Đã hoàn thành)</option>
+                  <option value="progress">Đang thực hiện</option>
+                  <option value="done">Đã hoàn thành</option>
+                </select>
+                <select class="filter-select" id="mt-month-filter">
+                  <option value="all">Tất cả các tháng</option>
+                </select>
+              </div>
+            </div>
+          </section>
+          <div class="incident-list" id="mt-list"></div>
+          <div class="empty-state" id="mt-empty" hidden>Chưa có hạng mục Duy Tu &amp; Bảo Dưỡng nào.</div>
+          </div>
+
+          <div id="mt-field-report-view" hidden>
+            <div class="page-heading">
+              <div>
+                <h1>Báo cáo Hiện trường</h1>
+                <p class="subtitle">Ghi nhận kiểm tra thực tế, hình ảnh và đánh giá hiện trường duy tu &amp; bảo dưỡng.</p>
+              </div>
+              <button class="button button-secondary" type="button" id="close-field-report-btn">← Quay lại Duy Tu &amp; Bảo Dưỡng</button>
+            </div>
+
+            <section class="panel form-panel" style="margin-bottom:16px">
+              <div class="section-heading">
+                <div>
+                  <div class="section-title">Lập Báo cáo Hiện trường</div>
+                  <div class="section-subtitle">Lưu trữ thông tin kiểm tra hiện trường và ảnh đính kèm.</div>
+                </div>
+              </div>
+              <form id="field-report-form">
+                <div class="form-grid">
+                  <div class="field"><label for="fr-route">Tuyến <span class="required">*</span></label><select class="field-select" id="fr-route" name="route" required></select></div>
+                  <div class="field"><label for="fr-km">Lý trình / Vị trí <span class="required">*</span></label><input class="field-input" id="fr-km" name="km" placeholder="Ví dụ: KM384+980" required></div>
+                  <div class="field"><label for="fr-date">Ngày kiểm tra <span class="required">*</span></label><input class="field-input" type="date" id="fr-date" name="date" required></div>
+                  <div class="field"><label for="fr-time">Thời gian kiểm tra <span class="required">*</span></label><div class="time24-wrap"><input class="field-input time24-input" type="text" inputmode="numeric" maxlength="5" placeholder="HH:MM (24h)" id="fr-time" name="time" required><button class="time24-now" type="button" data-now-for="fr-time" title="Điền giờ hiện tại">Hiện tại</button></div></div>
+                  <div class="field"><label for="fr-category">Phân loại <span class="required">*</span></label><select class="field-select" id="fr-category" name="category" required><option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option><option value="Duy tu thường xuyên">Duy tu thường xuyên</option><option value="Sửa chữa đột xuất">Sửa chữa đột xuất</option><option value="Kiểm tra / Hiệu chuẩn">Kiểm tra / Hiệu chuẩn</option></select></div>
+                  <div class="field"><label for="fr-work-item">Hạng mục / Công việc <span class="required">*</span></label><input class="field-input" id="fr-work-item" name="workItem" list="fr-work-datalist" placeholder="Nhập hoặc chọn hạng mục..." required><datalist id="fr-work-datalist"></datalist></div>
+                  <div class="field"><label for="fr-unit">Đơn vị thực hiện</label><select class="field-select" id="fr-unit" name="unit"></select></div>
+                  <div class="field"><label for="fr-inspector">Người kiểm tra</label><input class="field-input" id="fr-inspector" name="inspector" placeholder="Ví dụ: Nguyễn Văn A"></div>
+                  <div class="field"><label for="fr-state">Trạng thái thực hiện <span class="required">*</span></label><select class="field-select" id="fr-state" name="state" required><option value="progress">Đang thực hiện</option><option value="done">Đã hoàn thành</option></select></div>
+                  <div class="field"><label for="fr-status">Đánh giá hiện trường <span class="required">*</span></label><select class="field-select" id="fr-status" name="status" required><option value="Đạt yêu cầu">Đạt yêu cầu</option><option value="Đang thi công / Đảm bảo ATGT">Đang thi công / Đảm bảo ATGT</option><option value="Cần khắc phục thêm">Cần khắc phục thêm</option><option value="Chưa đảm bảo">Chưa đảm bảo</option></select></div>
+                  <div class="field full"><label for="fr-notes">Nội dung / Nhận xét hiện trường <span class="required">*</span></label><textarea class="field-input" id="fr-notes" name="notes" rows="3" placeholder="Mô tả tình trạng hiện trường, khối lượng thực tế, an toàn giao thông..." required style="min-height:82px;resize:vertical"></textarea></div>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="reset" id="fr-reset-btn">Xóa nội dung</button>
+                  <button class="button button-primary" type="submit" id="fr-submit-btn">Lưu Báo cáo Hiện trường</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" style="margin-bottom:13px">
+              <div class="panel-heading" style="margin:0;flex-wrap:wrap;gap:10px">
+                <div><div class="section-title">Danh sách Báo cáo Hiện trường</div><div class="section-subtitle" id="fr-count">0 báo cáo</div></div>
+                <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input class="search-input" id="fr-search" type="search" placeholder="Tìm tuyến, lý trình, nội dung...">
+                  <select class="filter-select" id="fr-status-filter">
+                    <option value="all">Tất cả đánh giá</option>
+                    <option value="Đạt yêu cầu">Đạt yêu cầu</option>
+                    <option value="Đang thi công / Đảm bảo ATGT">Đang thi công / Đảm bảo ATGT</option>
+                    <option value="Cần khắc phục thêm">Cần khắc phục thêm</option>
+                    <option value="Chưa đảm bảo">Chưa đảm bảo</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+            <div class="incident-list" id="fr-list"></div>
+            <div class="empty-state" id="fr-empty" hidden>Chưa có Báo cáo Hiện trường nào.</div>
           </div>
         </section>
 
@@ -830,6 +940,8 @@
     const incidentsCollection = db.collection("incidents");
     const signLogsCollection = db.collection("signLogs");
     const deviceLogsCollection = db.collection("deviceLogs");
+    const maintenanceLogsCollection = db.collection("maintenanceLogs");
+    const fieldReportsCollection = db.collection("fieldReports");
     const settingsDocument = db.collection("appConfig").doc("main");
 
     const DEFAULT_SETTINGS = {
@@ -842,7 +954,9 @@
       shiftLeaders:[],
       vmsNames:[],
       vmsContents:[],
+      deviceHandlers:[],
       deviceUnits:[],
+      maintenanceUnits:[],
       sheetWebhookUrl:""
     };
 
@@ -855,12 +969,16 @@
     let incidents = [];
     let signLogs = [];
     let deviceLogs = [];
+    let maintenanceLogs = [];
+    let fieldReports = [];
     let settings = { ...DEFAULT_SETTINGS };
     let currentUser = null;
     let toastTimer;
     let unsubscribeIncidents = null;
     let unsubscribeSignLogs = null;
     let unsubscribeDeviceLogs = null;
+    let unsubscribeMaintenanceLogs = null;
+    let unsubscribeFieldReports = null;
     let unsubscribeSettings = null;
     const openRecordIds = new Set();
 
@@ -947,9 +1065,10 @@
       renderSelectOptions(document.getElementById("type"), settings.types || [], "Chọn loại sự cố");
       renderSelectOptions(document.getElementById("watcher"), settings.watchers || [], "Chọn nhân viên");
       renderSelectOptions(document.getElementById("tb-route"), settings.routes || [], "Chọn vị trí (tuyến)");
-      renderSelectOptions(document.getElementById("tb-coord"), settings.deviceUnits || [], "Chọn đơn vị phối hợp");
       renderSelectOptions(document.getElementById("bb-name"), settings.vmsNames || [], "Chọn tên biển VMS");
       renderSelectOptions(document.getElementById("bb-content"), settings.vmsContents || [], "Chọn nội dung biển báo");
+      renderSelectOptions(document.getElementById("fr-route"), settings.routes || [], "Chọn tuyến");
+      renderSelectOptions(document.getElementById("fr-unit"), settings.maintenanceUnits || [], "Chọn đơn vị thực hiện");
     }
 
     async function uploadIncidentImage(file) {
@@ -982,7 +1101,8 @@
 
   return {
     photoUrl: result.secure_url,
-    photoPublicId: result.public_id
+    photoPublicId: result.public_id,
+    deleteToken: result.delete_token || ""
   };
 }
 
@@ -1010,7 +1130,9 @@
         ["shiftLeaders","Nhân sự trưởng ca","Danh sách trưởng ca dùng cho Trưởng ca giao và Trưởng ca nhận."],
         ["vmsNames","Tên biển báo VMS","Danh sách tên biển VMS & lý trình để chọn khi nhập biển báo."],
         ["vmsContents","Nội dung biển báo VMS","Danh sách nội dung phát biển VMS để chọn nhanh."],
-        ["deviceUnits","Đơn vị khắc phục thiết bị","Danh sách đơn vị phối hợp/khắc phục dùng riêng cho phần Thiết bị."]
+        ["deviceHandlers","Đơn vị xử lý (khắc phục) thiết bị","Danh sách đơn vị xử lý (khắc phục) để chọn trong phần Thiết bị."],
+        ["deviceUnits","Đơn vị phối hợp thiết bị","Danh sách đơn vị phối hợp dùng riêng cho phần Thiết bị."],
+        ["maintenanceUnits","Đơn vị duy tu & bảo dưỡng","Danh sách đơn vị thực hiện trong mục Duy Tu & Bảo Dưỡng."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -1291,10 +1413,9 @@
     }
 
     function recordCard(item,completed=false) {
-      const photoHTML = item.photoUrl
-        ? `<a href="${escapeHTML(item.photoUrl)}" target="_blank" rel="noopener">
-             <img src="${escapeHTML(item.photoUrl)}" alt="Ảnh sự cố">
-           </a>`
+      const imgs = getItemPhotoUrls(item);
+      const photoHTML = imgs.length
+        ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${imgs.map(u => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh sự cố" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>`
         : `<span class="image-hint">Chưa có ảnh</span>`;
 
       const isOpen = openRecordIds.has(item.id) ? "open" : "";
@@ -1308,6 +1429,7 @@
           <div class="incident-actions">
             ${statusBadge(item.status)}
             ${completed ? `
+              ${imgs.length ? `<button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh (${imgs.length})</button>` : ""}
               <button class="button button-danger button-small" type="button"
                 data-cancel-id="${escapeHTML(item.id)}">
                 Xóa sự cố
@@ -1345,10 +1467,10 @@
             ${editableField("Thời gian kết thúc","endTime",item.endTime,item.id,"time")}
             ${editableField("Ngày Kết thúc","endDate",item.endDate,item.id,"date")}
             ${editableSelect("Nhân viên kết thúc sự cố","closer",item.closer,item.id,settings.closers || [],"Chọn nhân viên")}
-            <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div></div>
+            <div class="detail"><label>Ảnh sự cố</label><div class="image-preview">${photoHTML}</div>${completed && imgs.length ? `<div style="margin-top:8px"><button class="button button-primary button-small" type="button" data-save-incident-photos="${escapeHTML(item.id)}">Lưu ảnh về máy (${imgs.length})</button></div>` : ""}</div>
             ${completed ? "" : `<div class="detail">
-              <label>Thêm / đổi ảnh</label>
-              <input type="file" accept="image/*" data-photo-id="${escapeHTML(item.id)}">
+              <label>Thêm ảnh sự cố (chọn nhiều ảnh)</label>
+              <input type="file" accept="image/*" multiple data-photo-id="${escapeHTML(item.id)}">
             </div>`}
           </div>
 
@@ -1470,31 +1592,60 @@ async function cancelIncident(record, button = null) {
         });
       });
 
-      container.querySelectorAll("[data-photo-id]").forEach(input => {
-  input.addEventListener("change", async () => {
-    const file = input.files && input.files[0];
-    if (!file) return;
-
-    input.disabled = true;
-
-    try {
-      const uploadedPhoto = await uploadIncidentImage(file);
-
-      await updateIncident(input.dataset.photoId, {
-        photoUrl: uploadedPhoto.photoUrl,
-        photoPublicId: uploadedPhoto.photoPublicId
+      container.querySelectorAll("[data-save-incident-photos]").forEach(button => {
+        button.addEventListener("click", async () => {
+          const item = incidents.find(x => x.id === button.dataset.saveIncidentPhotos);
+          if (!item) return;
+          button.disabled = true;
+          const prevText = button.textContent;
+          button.textContent = "Đang lưu...";
+          try {
+            await saveAndPurgeEventPhotos(item, { collectionRef: incidentsCollection });
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              showToast("Đã hủy lưu ảnh.");
+            } else {
+              console.error(err);
+              showConnectionError("Lỗi lưu ảnh: " + (err && err.message ? err.message : "Không xác định"));
+            }
+          } finally {
+            if (button.isConnected) {
+              button.disabled = false;
+              button.textContent = prevText;
+            }
+          }
+        });
       });
 
-      showToast("Ảnh đã tải lên và đồng bộ cho các máy.");
-    } catch (error) {
-      console.error(error);
-      showToast(error.message || "Không tải được ảnh lên Cloudinary.");
-    } finally {
-      input.disabled = false;
-      input.value = "";
-    }
-  });
-});
+      container.querySelectorAll("[data-photo-id]").forEach(input => {
+        input.addEventListener("change", async () => {
+          const files = Array.from(input.files || []);
+          if (!files.length) return;
+          const existing = incidents.find(x => x.id === input.dataset.photoId);
+          input.disabled = true;
+          try {
+            const uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
+            const mergedUrls = [...getItemPhotoUrls(existing), ...uploaded.map(u => u.photoUrl)];
+            const existingIds = Array.isArray(existing?.photoPublicIds) ? existing.photoPublicIds : (existing?.photoPublicId ? [existing.photoPublicId] : []);
+            const mergedIds = [...existingIds, ...uploaded.map(u => u.photoPublicId)];
+            const mergedTokens = [...(Array.isArray(existing?.photoDeleteTokens) ? existing.photoDeleteTokens : []), ...uploaded.map(u => u.deleteToken || "")];
+            await updateIncident(input.dataset.photoId, {
+              photoUrl: mergedUrls[0] || "",
+              photoUrls: mergedUrls,
+              photoPublicId: mergedIds[0] || "",
+              photoPublicIds: mergedIds,
+              photoDeleteTokens: mergedTokens
+            });
+            showToast(`Đã tải lên ${uploaded.length} ảnh và đồng bộ cho các máy.`);
+          } catch (error) {
+            console.error(error);
+            showToast(error.message || "Không tải được ảnh lên Cloudinary.");
+          } finally {
+            input.disabled = false;
+            input.value = "";
+          }
+        });
+      });
     }
 
     function formatDateVN(value) {
@@ -1509,6 +1660,112 @@ async function cancelIncident(record, button = null) {
       const suffix = direction === "Trái tuyến" ? "TT" : direction === "Phải tuyến" ? "PT" : "";
       if (!suffix || cleanKm.toUpperCase().endsWith(suffix)) return cleanKm;
       return `${cleanKm}${suffix}`;
+    }
+
+    function getItemPhotoUrls(item) {
+      if (!item) return [];
+      const normalize = v => (typeof v === "string" ? v : (v && v.photoUrl) ? v.photoUrl : "");
+      const list = Array.isArray(item.photoUrls) ? item.photoUrls.map(normalize).filter(Boolean) : [];
+      const single = normalize(item.photoUrl);
+      if (single && !list.includes(single)) list.unshift(single);
+      return [...new Set(list)];
+    }
+
+    async function deleteFromCloudinaryByTokens(tokens) {
+      const valid = (tokens || []).filter(Boolean);
+      if (!valid.length) return 0;
+      let deleted = 0;
+      await Promise.all(valid.map(async token => {
+        try {
+          const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/delete_by_token`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token })
+          });
+          if (res.ok) deleted++;
+        } catch (_) {}
+      }));
+      return deleted;
+    }
+
+    async function saveAndPurgeEventPhotos(item, { collectionRef, fieldReportId } = {}) {
+      const urls = getItemPhotoUrls(item);
+      if (!urls.length) {
+        showToast("Sự kiện này chưa có ảnh để lưu.");
+        return;
+      }
+
+      const rawKm = String(item.km || "Chua_ro_KM").trim().replace(/[\\/:*?"<>|]/g, "-");
+      const rawDate = item.date || item.startDate || (item.createdAt ? String(item.createdAt).slice(0, 10) : "");
+      const datePart = formatDateVN(rawDate).replace(/\//g, "-");
+      const folderName = [rawKm, datePart].filter(Boolean).join("_") || "AnhSuKien";
+
+      const blobs = await Promise.all(urls.map(async (url, idx) => {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error(`Không tải được ảnh ${idx + 1} từ Cloudinary.`);
+        const blob = await res.blob();
+        const ext = (blob.type && blob.type.split("/")[1]) ? blob.type.split("/")[1].replace("jpeg", "jpg") : "jpg";
+        const filename = `${folderName}_${idx + 1}.${ext}`;
+        return { filename, blob };
+      }));
+
+      if (window.top !== window.self) {
+        throw new Error("Khung xem trước không hỗ trợ tạo thư mục. Hãy mở trang web ở tab trình duyệt riêng (meck980.github.io hoặc file HTML đã tải) để lưu ảnh vào thư mục.");
+      }
+
+      let saved = false;
+      if (typeof window.showDirectoryPicker === "function") {
+        try {
+          const rootDir = await window.showDirectoryPicker({ mode: "readwrite" });
+          const targetDir = await rootDir.getDirectoryHandle(folderName, { create: true });
+          for (const { filename, blob } of blobs) {
+            const fh = await targetDir.getFileHandle(filename, { create: true });
+            const writable = await fh.createWritable();
+            await writable.write(blob);
+            await writable.close();
+          }
+          saved = true;
+        } catch (dirErr) {
+          if (dirErr && dirErr.name === "AbortError") throw dirErr;
+        }
+      }
+
+      if (!saved) {
+        for (const { filename, blob } of blobs) {
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+          await new Promise(r => setTimeout(r, 150));
+        }
+      }
+
+      // Xóa dữ liệu lưu trữ trên Cloudinary bằng delete_token
+      await deleteFromCloudinaryByTokens(item.photoDeleteTokens || []);
+
+      // Xóa toàn bộ ảnh khỏi sự kiện trên Firestore (không để lại)
+      if (collectionRef) {
+        await collectionRef.doc(item.id).set({
+          photoUrl: "",
+          photoUrls: [],
+          photoPublicId: "",
+          photoPublicIds: [],
+          photoDeleteTokens: []
+        }, { merge: true });
+      }
+      if (fieldReportId) {
+        try {
+          await fieldReportsCollection.doc(fieldReportId).set({
+            photoUrl: "",
+            photoUrls: []
+          }, { merge: true });
+        } catch (_) {}
+      }
+
+      showToast(`Đã lưu ${blobs.length} ảnh vào thư mục "${folderName}" và xóa ảnh khỏi sự kiện & Cloudinary.`);
     }
 
     async function sendToGoogleSheet(payload) {
@@ -2186,19 +2443,25 @@ async function cancelIncident(record, button = null) {
       });
     }
 
-    async function exportHandoverExcel() {
+    async function exportHandoverExcel(onlyShift = null) {
       if (typeof ExcelJS === "undefined") {
         showConnectionError("Chưa tải được thư viện xuất Excel. Kiểm tra kết nối mạng và tải lại trang.");
         return;
       }
-      const btn = document.getElementById("handover-excel-btn");
-      btn.disabled = true;
+      const btn = onlyShift ? document.getElementById("handover-shift-btn") : document.getElementById("handover-excel-btn");
+      if (btn) btn.disabled = true;
       try {
         const date = document.getElementById("handover-date").value || localDateISO();
         const wb = new ExcelJS.Workbook();
-        buildShiftWorksheet(wb, date, "ca1", "Ca 1");
-        buildShiftWorksheet(wb, date, "ca2", "Ca 2");
-        buildShiftWorksheet(wb, date, "ca3", "Ca 3");
+        const shiftNames = { ca1: "Ca 1", ca2: "Ca 2", ca3: "Ca 3" };
+
+        if (onlyShift && shiftNames[onlyShift]) {
+          buildShiftWorksheet(wb, date, onlyShift, shiftNames[onlyShift]);
+        } else {
+          buildShiftWorksheet(wb, date, "ca1", "Ca 1");
+          buildShiftWorksheet(wb, date, "ca2", "Ca 2");
+          buildShiftWorksheet(wb, date, "ca3", "Ca 3");
+        }
 
         const buffer = await wb.xlsx.writeBuffer();
         const blob = new Blob([buffer], {
@@ -2207,17 +2470,21 @@ async function cancelIncident(record, button = null) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = `Nhat_ky_giao_ca_${date}.xlsx`;
+        link.download = onlyShift
+          ? `Bao_cao_${shiftNames[onlyShift].replace(/\s+/g, "_")}_${date}.xlsx`
+          : `Bao_cao_ngay_${date}.xlsx`;
         document.body.appendChild(link);
         link.click();
         link.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("Đã xuất file Excel định dạng chuẩn gồm 3 sheet (Ca 1, Ca 2, Ca 3).");
+        showToast(onlyShift
+          ? `Đã xuất báo cáo ${shiftNames[onlyShift]} (.xlsx).`
+          : "Đã xuất Báo cáo ngày gồm 3 sheet (Ca 1, Ca 2, Ca 3).");
       } catch (err) {
         console.error("Xuất Excel lỗi:", err);
         showConnectionError("Không xuất được file Excel: " + (err.message || "Lỗi không xác định"));
       } finally {
-        btn.disabled = false;
+        if (btn) btn.disabled = false;
       }
     }
 
@@ -2298,6 +2565,7 @@ async function cancelIncident(record, button = null) {
               <div class="detail-value" style="margin-top:6px"><strong>Nội dung:</strong> ${escapeHTML(it.content)}</div>
               ${it.reason ? `<div class="image-hint" style="margin-top:4px">Nguyên nhân: ${escapeHTML(it.reason)}</div>` : ""}
               ${it.note ? `<div class="image-hint" style="margin-top:2px">Ghi chú: ${escapeHTML(it.note)}</div>` : ""}
+              ${(() => { const imgs = getItemPhotoUrls(it); return imgs.length ? `<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">${imgs.map(u => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh hiện trường" style="max-height:105px;max-width:150px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>`).join("")}</div>` : ""; })()}
             </div>
             <div class="incident-actions">
               <span class="status-badge ${isDone ? "done" : "progress"}">${isDone ? "Đã kết thúc" : "Đang phát"}</span>
@@ -2307,28 +2575,28 @@ async function cancelIncident(record, button = null) {
           </div>
 
           <details class="incident-details" data-bb-details="${escapeHTML(it.id)}" ${isOpen}>
-            <summary>Thông tin và chỉnh sửa biển báo</summary>
+            <summary>${isDone ? "Thông tin biển báo (chỉ xem)" : "Thông tin và chỉnh sửa biển báo"}</summary>
             <div class="incident-fields">
               <div class="detail">
                 <label>Tên Biển VMS &amp; Lý trình</label>
-                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="name">
+                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="name" ${isDone ? "disabled" : ""}>
                   <option value="">Chọn tên biển VMS</option>
                   ${[...new Set([...(settings.vmsNames || []), ...(it.name ? [it.name] : [])])].map(v => `<option value="${escapeHTML(v)}" ${it.name === v ? "selected" : ""}>${escapeHTML(v)}</option>`).join("")}
                 </select>
               </div>
-              <div class="detail"><label>Ngày BĐ</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startDate"></div>
-              <div class="detail"><label>TG bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startTime"></div>
-              <div class="detail"><label>Ngày KT</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endDate"></div>
-              <div class="detail"><label>TG kết thúc</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endTime"></div>
+              <div class="detail"><label>Ngày BĐ</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startDate" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>TG bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="startTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Ngày KT</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endDate" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>TG kết thúc</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="endTime" ${isDone ? "disabled" : ""}></div>
               <div class="detail">
                 <label>Nội dung biển báo VMS</label>
-                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="content">
+                <select data-bb-edit="${escapeHTML(it.id)}" data-bb-key="content" ${isDone ? "disabled" : ""}>
                   <option value="">Chọn nội dung biển báo</option>
                   ${[...new Set([...(settings.vmsContents || []), ...(it.content ? [it.content] : [])])].map(v => `<option value="${escapeHTML(v)}" ${it.content === v ? "selected" : ""}>${escapeHTML(v)}</option>`).join("")}
                 </select>
               </div>
-              <div class="detail"><label>Nguyên nhân phát biển</label><input value="${escapeHTML(it.reason || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="reason"></div>
-              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="note"></div>
+              <div class="detail"><label>Nguyên nhân phát biển</label><input value="${escapeHTML(it.reason || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="reason" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-bb-edit="${escapeHTML(it.id)}" data-bb-key="note" ${isDone ? "disabled" : ""}></div>
             </div>
           </details>
         </article>`;
@@ -2346,6 +2614,8 @@ async function cancelIncident(record, button = null) {
       list.querySelectorAll("[data-bb-edit]").forEach(inp => {
         inp.addEventListener("change", async () => {
           const id = inp.dataset.bbEdit;
+          const existing = signLogs.find(x => x.id === id);
+          if (existing && existing.state === "done") return;
           const key = inp.dataset.bbKey;
           const val = inp.value;
           try {
@@ -2474,31 +2744,37 @@ async function cancelIncident(record, button = null) {
           </div>
 
           <details class="incident-details" data-tb-details="${escapeHTML(it.id)}" ${isOpen}>
-            <summary>Thông tin và chỉnh sửa thiết bị</summary>
+            <summary>${isDone ? "Thông tin thiết bị (chỉ xem)" : "Thông tin và chỉnh sửa thiết bị"}</summary>
             <div class="incident-fields">
               <div class="detail">
                 <label>Vị trí (Tuyến)</label>
-                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="route">
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="route" ${isDone ? "disabled" : ""}>
                   <option value="">Chọn tuyến</option>
                   ${(settings.routes || []).map(r => `<option value="${escapeHTML(r)}" ${it.route === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}
                 </select>
               </div>
-              <div class="detail"><label>Nội dung (Thiết bị)</label><input value="${escapeHTML(it.category || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="category"></div>
-              <div class="detail"><label>Ngày phát hiện</label><input type="date" value="${escapeHTML(it.date || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="date"></div>
-              <div class="detail"><label>Thời gian PH</label><input type="time" value="${escapeHTML(it.time || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="time"></div>
-              <div class="detail"><label>Lý trình sự cố</label><input value="${escapeHTML(it.km || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="km"></div>
-              <div class="detail"><label>Loại sự cố</label><input value="${escapeHTML(it.issueType || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="issueType"></div>
-              <div class="detail"><label>Mô tả Chi tiết</label><input value="${escapeHTML(it.detail || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="detail"></div>
-              <div class="detail"><label>Đơn vị xử lý (khắc phục)</label><input value="${escapeHTML(it.handlerUnit || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="handlerUnit"></div>
+              <div class="detail"><label>Nội dung (Thiết bị)</label><input value="${escapeHTML(it.category || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="category" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Ngày phát hiện</label><input type="date" value="${escapeHTML(it.date || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="date" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian PH</label><input type="time" value="${escapeHTML(it.time || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="time" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Lý trình sự cố</label><input value="${escapeHTML(it.km || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="km" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Loại sự cố</label><input value="${escapeHTML(it.issueType || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="issueType" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Mô tả Chi tiết</label><input value="${escapeHTML(it.detail || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="detail" ${isDone ? "disabled" : ""}></div>
+              <div class="detail">
+                <label>Đơn vị xử lý (khắc phục)</label>
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="handlerUnit" ${isDone ? "disabled" : ""}>
+                  <option value="">Chọn đơn vị xử lý</option>
+                  ${[...new Set([...(settings.deviceHandlers || []), ...(it.handlerUnit ? [it.handlerUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.handlerUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                </select>
+              </div>
               <div class="detail">
                 <label>Đơn vị phối hợp</label>
-                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="coordUnit">
+                <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="coordUnit" ${isDone ? "disabled" : ""}>
                   <option value="">Chọn đơn vị</option>
                   ${[...new Set([...(settings.deviceUnits || []), ...(it.coordUnit ? [it.coordUnit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.coordUnit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
                 </select>
               </div>
-              <div class="detail"><label>Ngày khắc phục xong</label><input type="date" value="${escapeHTML(it.fixDate || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixDate"></div>
-              <div class="detail"><label>Thời gian KP</label><input type="time" value="${escapeHTML(it.fixTime || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixTime"></div>
+              <div class="detail"><label>Ngày khắc phục xong</label><input type="date" value="${escapeHTML(it.fixDate || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixDate" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian KP</label><input type="time" value="${escapeHTML(it.fixTime || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="fixTime" ${isDone ? "disabled" : ""}></div>
               ${isDone ? "" : `<div class="detail">
                 <label>Trạng thái</label>
                 <select data-tb-edit="${escapeHTML(it.id)}" data-tb-key="state">
@@ -2506,7 +2782,7 @@ async function cancelIncident(record, button = null) {
                   <option value="tracking" ${it.state === "tracking" ? "selected" : ""}>Đang Theo Dõi</option>
                 </select>
               </div>`}
-              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="note"></div>
+              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-tb-edit="${escapeHTML(it.id)}" data-tb-key="note" ${isDone ? "disabled" : ""}></div>
             </div>
           </details>
         </article>`;
@@ -2524,6 +2800,8 @@ async function cancelIncident(record, button = null) {
       list.querySelectorAll("[data-tb-edit]").forEach(inp => {
         inp.addEventListener("change", async () => {
           const id = inp.dataset.tbEdit;
+          const existing = deviceLogs.find(x => x.id === id);
+          if (existing && existing.state === "done") return;
           const key = inp.dataset.tbKey;
           const val = inp.value;
           try {
@@ -2595,12 +2873,313 @@ async function cancelIncident(record, button = null) {
       renderDeviceLogs();
     }
 
+    const openMaintenanceIds = new Set();
+
+    function maintenanceStateLabel(state) {
+      if (state === "done") return "Đã hoàn thành";
+      if (state === "progress") return "Đang thực hiện";
+      return "Kế hoạch / Chờ thực hiện";
+    }
+
+    function renderMaintenance() {
+      const searchEl = document.getElementById("mt-search");
+      const statusEl = document.getElementById("mt-status-filter");
+      const monthEl = document.getElementById("mt-month-filter");
+      if (!searchEl || !statusEl || !monthEl) return;
+
+      const months = [...new Set(maintenanceLogs.map(it => (it.startDate || "").slice(0, 7)).filter(Boolean))].sort().reverse();
+      const prevMonth = monthEl.value;
+      monthEl.innerHTML = '<option value="all">Tất cả các tháng</option>' +
+        months.map(m => {
+          const [y, mm] = m.split("-");
+          return `<option value="${m}">Tháng ${mm}/${y}</option>`;
+        }).join("");
+      if (months.includes(prevMonth)) monthEl.value = prevMonth;
+
+      const activeOrDoneLogs = maintenanceLogs.filter(it => it.state === "progress" || it.state === "done");
+      document.getElementById("mt-stat-total").textContent = activeOrDoneLogs.length;
+      document.getElementById("mt-stat-progress").textContent = activeOrDoneLogs.filter(it => it.state === "progress").length;
+      document.getElementById("mt-stat-done").textContent = activeOrDoneLogs.filter(it => it.state === "done").length;
+
+      const q = searchEl.value.trim().toLocaleLowerCase("vi");
+      const sf = statusEl.value;
+      const mf = monthEl.value;
+
+      const items = activeOrDoneLogs
+        .filter(it => {
+          if (sf !== "all" && it.state !== sf) return false;
+          if (mf !== "all" && !(it.startDate || "").startsWith(mf)) return false;
+          return [it.route, it.category, it.title, it.km, it.unit, it.content, it.note, it.startDate].join(" ").toLocaleLowerCase("vi").includes(q);
+        })
+        .sort((a, b) => {
+          const rank = s => (s === "progress" ? 0 : 1);
+          if (rank(a.state) !== rank(b.state)) return rank(a.state) - rank(b.state);
+          return String(b.createdAt || b.startDate || "").localeCompare(String(a.createdAt || a.startDate || ""));
+        });
+
+      document.getElementById("mt-count").textContent = `${items.length} hạng mục`;
+      const list = document.getElementById("mt-list");
+      list.innerHTML = items.map(it => {
+        const isDone = it.state === "done";
+        const isOpen = openMaintenanceIds.has(it.id) ? "open" : "";
+        const badgeClass = isDone ? "done" : it.state === "progress" ? "progress" : "open";
+        return `
+        <article class="incident-card">
+          <div class="incident-card-top">
+            <div>
+              <div class="incident-title">${escapeHTML(it.title)} · ${escapeHTML(it.km)}</div>
+              <div class="incident-id">${escapeHTML(it.route)} · ${escapeHTML(it.category || "Bảo dưỡng định kỳ")} · ${formatDate(it.startDate)} ${escapeHTML(it.startTime || "")}</div>
+              ${it.unit ? `<div class="image-hint" style="margin-top:4px">Đơn vị thực hiện: ${escapeHTML(it.unit)}</div>` : ""}
+              ${it.content ? `<div class="detail-value" style="margin-top:4px">${escapeHTML(it.content)}</div>` : ""}
+              ${it.endDate || it.endTime ? `<div class="image-hint" style="margin-top:2px">Hoàn thành: ${formatDate(it.endDate)} ${escapeHTML(it.endTime || "")}</div>` : ""}
+              ${it.note ? `<div class="image-hint" style="margin-top:2px">Ghi chú: ${escapeHTML(it.note)}</div>` : ""}
+            </div>
+            <div class="incident-actions">
+              <span class="status-badge ${badgeClass}">${maintenanceStateLabel(it.state)}</span>
+              ${isDone && getItemPhotoUrls(it).length ? `<button class="button button-secondary button-small" type="button" data-export-mt="${escapeHTML(it.id)}">Lưu ảnh (${getItemPhotoUrls(it).length})</button>` : ""}
+              ${isDone ? "" : `<button class="button button-success button-small" type="button" data-done-mt="${escapeHTML(it.id)}">✓ Hoàn thành</button>`}
+              <button class="button button-danger button-small" type="button" data-del-mt="${escapeHTML(it.id)}">Xóa</button>
+            </div>
+          </div>
+
+          <details class="incident-details" data-mt-details="${escapeHTML(it.id)}" ${isOpen}>
+            <summary>${isDone ? "Thông tin duy tu & bảo dưỡng (chỉ xem)" : "Thông tin và chỉnh sửa duy tu & bảo dưỡng"}</summary>
+            <div class="incident-fields">
+              <div class="detail">
+                <label>Tuyến</label>
+                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="route" ${isDone ? "disabled" : ""}>
+                  <option value="">Chọn tuyến</option>
+                  ${(settings.routes || []).map(r => `<option value="${escapeHTML(r)}" ${it.route === r ? "selected" : ""}>${escapeHTML(r)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail">
+                <label>Phân loại</label>
+                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="category" ${isDone ? "disabled" : ""}>
+                  ${["Bảo dưỡng định kỳ","Duy tu thường xuyên","Sửa chữa đột xuất","Kiểm tra / Hiệu chuẩn"].map(c => `<option value="${c}" ${it.category === c ? "selected" : ""}>${c}</option>`).join("")}
+                </select>
+              </div>
+              <div class="detail"><label>Hạng mục / Công việc</label><input value="${escapeHTML(it.title || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="title" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Lý trình / Vị trí</label><input value="${escapeHTML(it.km || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="km" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Ngày thực hiện</label><input type="date" value="${escapeHTML(it.startDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startDate" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian bắt đầu</label><input type="time" value="${escapeHTML(it.startTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="startTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail">
+                <label>Đơn vị thực hiện</label>
+                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="unit" ${isDone ? "disabled" : ""}>
+                  <option value="">Chọn đơn vị</option>
+                  ${[...new Set([...(settings.maintenanceUnits || []), ...(it.unit ? [it.unit] : [])])].map(u => `<option value="${escapeHTML(u)}" ${it.unit === u ? "selected" : ""}>${escapeHTML(u)}</option>`).join("")}
+                </select>
+              </div>
+              ${isDone ? "" : `<div class="detail">
+                <label>Trạng thái</label>
+                <select data-mt-edit="${escapeHTML(it.id)}" data-mt-key="state">
+                  <option value="planned" ${it.state === "planned" || !it.state ? "selected" : ""}>Kế hoạch / Chờ thực hiện</option>
+                  <option value="progress" ${it.state === "progress" ? "selected" : ""}>Đang thực hiện</option>
+                </select>
+              </div>`}
+              <div class="detail"><label>Ngày hoàn thành</label><input type="date" value="${escapeHTML(it.endDate || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="endDate" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Thời gian hoàn thành</label><input type="time" value="${escapeHTML(it.endTime || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="endTime" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Nội dung / Phương án</label><input value="${escapeHTML(it.content || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="content" ${isDone ? "disabled" : ""}></div>
+              <div class="detail"><label>Ghi chú</label><input value="${escapeHTML(it.note || "")}" data-mt-edit="${escapeHTML(it.id)}" data-mt-key="note" ${isDone ? "disabled" : ""}></div>
+              ${isDone ? "" : `<div class="detail"><label>Thêm ảnh hiện trường (chọn nhiều ảnh)</label><input type="file" accept="image/*" multiple data-mt-photo="${escapeHTML(it.id)}"></div>`}
+            </div>
+          </details>
+        </article>`;
+      }).join("");
+      document.getElementById("mt-empty").hidden = items.length > 0;
+      bindTime24Inputs(list);
+
+      list.querySelectorAll("[data-mt-details]").forEach(details => {
+        details.addEventListener("toggle", () => {
+          if (details.open) openMaintenanceIds.add(details.dataset.mtDetails);
+          else openMaintenanceIds.delete(details.dataset.mtDetails);
+        });
+      });
+
+      list.querySelectorAll("[data-mt-edit]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.mtEdit;
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (existing && existing.state === "done") return;
+          const key = inp.dataset.mtKey;
+          try {
+            await maintenanceLogsCollection.doc(id).update({ [key]: inp.value });
+            showToast("Đã lưu thay đổi Duy tu & Bảo dưỡng.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không lưu được thay đổi Duy tu & Bảo dưỡng.");
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-done-mt]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = maintenanceLogs.find(x => x.id === btn.dataset.doneMt);
+          if (!item) return;
+          btn.disabled = true;
+          btn.textContent = "Đang xử lý...";
+          const now = new Date();
+          const endDate = item.endDate || localDateISO(now);
+          const endTime = item.endTime || now.toTimeString().slice(0, 5);
+          try {
+            await maintenanceLogsCollection.doc(item.id).update({
+              state: "done",
+              endDate,
+              endTime
+            });
+            showToast("Đã hoàn thành hạng mục Duy tu & Bảo dưỡng.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Lỗi cập nhật hạng mục Duy tu & Bảo dưỡng.");
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = "✓ Hoàn thành";
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-mt-photo]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.mtPhoto;
+          const files = Array.from(inp.files || []);
+          if (!files.length) return;
+          const existing = maintenanceLogs.find(x => x.id === id);
+          if (existing && existing.state === "done") return;
+          inp.disabled = true;
+          try {
+            const uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
+            const newUrls = uploaded.map(u => u.photoUrl);
+            const newIds = uploaded.map(u => u.photoPublicId);
+            const newTokens = uploaded.map(u => u.deleteToken || "");
+            const mergedUrls = [...getItemPhotoUrls(existing), ...newUrls];
+            const mergedIds = [...(Array.isArray(existing?.photoPublicIds) ? existing.photoPublicIds : []), ...newIds];
+            const mergedTokens = [...(Array.isArray(existing?.photoDeleteTokens) ? existing.photoDeleteTokens : []), ...newTokens];
+            await maintenanceLogsCollection.doc(id).set({
+              ...(existing || {}),
+              photoUrl: mergedUrls[0] || "",
+              photoUrls: mergedUrls,
+              photoPublicIds: mergedIds,
+              photoDeleteTokens: mergedTokens
+            }, { merge: true });
+            showToast(`Đã thêm ${uploaded.length} ảnh hiện trường.`);
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không tải được ảnh: " + (err.message || "Lỗi"));
+          } finally {
+            inp.disabled = false;
+            inp.value = "";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-export-mt]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = maintenanceLogs.find(x => x.id === btn.dataset.exportMt);
+          if (!item) return;
+          btn.disabled = true;
+          const prevText = btn.textContent;
+          btn.textContent = "Đang xuất...";
+          try {
+            await saveAndPurgeEventPhotos(item, { collectionRef: maintenanceLogsCollection, fieldReportId: item.fieldReportId });
+          } catch (err) {
+            if (err && err.name === "AbortError") {
+              showToast("Đã hủy xuất ảnh.");
+            } else {
+              console.error(err);
+              showConnectionError("Lỗi xuất ảnh: " + (err && err.message ? err.message : "Không xác định"));
+            }
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = prevText;
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-del-mt]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await maintenanceLogsCollection.doc(btn.dataset.delMt).delete();
+            openMaintenanceIds.delete(btn.dataset.delMt);
+            showToast("Đã xóa hạng mục Duy tu & Bảo dưỡng.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được hạng mục Duy tu & Bảo dưỡng.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
+    function renderFieldReports() {
+      const searchEl = document.getElementById("fr-search");
+      const statusEl = document.getElementById("fr-status-filter");
+      const datalistEl = document.getElementById("fr-work-datalist");
+      if (datalistEl) {
+        const titles = [...new Set(maintenanceLogs.map(m => m.title).filter(Boolean))];
+        datalistEl.innerHTML = titles.map(t => `<option value="${escapeHTML(t)}">`).join("");
+      }
+      if (!searchEl || !statusEl) return;
+
+      const q = searchEl.value.trim().toLocaleLowerCase("vi");
+      const sf = statusEl.value;
+      const items = fieldReports
+        .filter(it => {
+          if (sf !== "all" && it.status !== sf) return false;
+          return [it.route, it.km, it.workItem, it.inspector, it.status, it.notes, it.date].join(" ").toLocaleLowerCase("vi").includes(q);
+        })
+        .sort((a, b) => String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || "")));
+
+      document.getElementById("fr-count").textContent = `${items.length} báo cáo`;
+      const list = document.getElementById("fr-list");
+      list.innerHTML = items.map(it => {
+        const badgeClass = it.status === "Đạt yêu cầu" ? "done" : (it.status === "Chưa đảm bảo" || it.status === "Cần khắc phục thêm") ? "open" : "progress";
+        return `
+        <article class="incident-card">
+          <div class="incident-card-top">
+            <div>
+              <div class="incident-title">${escapeHTML(it.route)} · ${escapeHTML(it.km)}${it.workItem ? ` · ${escapeHTML(it.workItem)}` : ""}</div>
+              <div class="incident-id">${formatDate(it.date)} · ${escapeHTML(it.time || "—")}${it.inspector ? ` · ${escapeHTML(it.inspector)}` : ""}</div>
+              <div class="detail-value" style="margin-top:6px;white-space:pre-wrap">${escapeHTML(it.notes || "")}</div>
+              ${(() => { const imgs = getItemPhotoUrls(it); return imgs.length ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${imgs.map(u => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh hiện trường" style="max-height:130px;max-width:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"></a>`).join("")}</div>` : ""; })()}
+            </div>
+            <div class="incident-actions">
+              <span class="status-badge ${badgeClass}">${escapeHTML(it.status || "Đạt yêu cầu")}</span>
+              <button class="button button-danger button-small" type="button" data-del-fr="${escapeHTML(it.id)}">Xóa</button>
+            </div>
+          </div>
+        </article>`;
+      }).join("");
+      document.getElementById("fr-empty").hidden = items.length > 0;
+
+      list.querySelectorAll("[data-del-fr]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          btn.disabled = true;
+          try {
+            await fieldReportsCollection.doc(btn.dataset.delFr).delete();
+            showToast("Đã xóa Báo cáo Hiện trường.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được Báo cáo Hiện trường.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
     function renderAll() {
       renderDashboard();
       renderActive();
       renderCompleted();
       renderHandover();
       renderEquipment();
+      renderMaintenance();
+      renderFieldReports();
     }
 
     function navigate(page) {
@@ -2618,11 +3197,16 @@ async function cancelIncident(record, button = null) {
         completed:"Sự cố đã hoàn thành",
         handover:"Báo cáo giao ca",
         equipment:"Biển Báo & Thiết bị",
+        maintenance:"Duy Tu & Bảo Dưỡng",
         settings:"Cài đặt"
       };
       document.getElementById("breadcrumb").textContent = titles[page] || titles.dashboard;
       if (page === "settings") renderSettings();
       if (page === "handover") renderHandover();
+      if (page === "maintenance") {
+        document.getElementById("mt-main-view").hidden = false;
+        document.getElementById("mt-field-report-view").hidden = true;
+      }
       document.getElementById("sidebar")?.classList.remove("open");
       document.getElementById("sidebar-backdrop")?.classList.remove("show");
       window.scrollTo({ top:0, behavior:"smooth" });
@@ -2632,6 +3216,8 @@ async function cancelIncident(record, button = null) {
       if (unsubscribeIncidents) unsubscribeIncidents();
       if (unsubscribeSignLogs) unsubscribeSignLogs();
       if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
+      if (unsubscribeMaintenanceLogs) unsubscribeMaintenanceLogs();
+      if (unsubscribeFieldReports) unsubscribeFieldReports();
       if (unsubscribeSettings) unsubscribeSettings();
 
       unsubscribeIncidents = incidentsCollection.onSnapshot(snapshot => {
@@ -2659,6 +3245,16 @@ async function cancelIncident(record, button = null) {
         renderDeviceLogs();
       }, error => console.error("Firestore deviceLogs:", error));
 
+      unsubscribeMaintenanceLogs = maintenanceLogsCollection.onSnapshot(snapshot => {
+        maintenanceLogs = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        renderMaintenance();
+      }, error => console.error("Firestore maintenanceLogs:", error));
+
+      unsubscribeFieldReports = fieldReportsCollection.onSnapshot(snapshot => {
+        fieldReports = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        renderFieldReports();
+      }, error => console.error("Firestore fieldReports:", error));
+
       unsubscribeSettings = settingsDocument.onSnapshot(async snapshot => {
         if (!snapshot.exists) {
           try {
@@ -2680,7 +3276,9 @@ async function cancelIncident(record, button = null) {
           shiftLeaders:Array.isArray(data.shiftLeaders) ? data.shiftLeaders : [],
           vmsNames:Array.isArray(data.vmsNames) ? data.vmsNames : [],
           vmsContents:Array.isArray(data.vmsContents) ? data.vmsContents : [],
+          deviceHandlers:Array.isArray(data.deviceHandlers) ? data.deviceHandlers : [],
           deviceUnits:Array.isArray(data.deviceUnits) ? data.deviceUnits : [],
+          maintenanceUnits:Array.isArray(data.maintenanceUnits) ? data.maintenanceUnits : [],
           sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : ""
         };
 
@@ -2742,71 +3340,24 @@ async function cancelIncident(record, button = null) {
         renderHandover();
       });
     });
-    document.getElementById("handover-print-btn").addEventListener("click", () => {
-      const paper = document.getElementById("handover-paper");
-      // Chiều cao khả dụng trên 1 mặt A4 dọc (~283mm ≈ 1040px ở 96dpi)
-      const maxPrintHeightPx = 1020;
-      const prevZoom = paper.style.zoom || "";
-      const currentHeight = paper.scrollHeight;
-      if (currentHeight > maxPrintHeightPx) {
-        const scale = Math.max(0.45, Math.min(1, maxPrintHeightPx / currentHeight));
-        paper.style.zoom = String(scale.toFixed(3));
-      }
-      const resetZoom = () => {
-        paper.style.zoom = prevZoom;
-        window.removeEventListener("afterprint", resetZoom);
-      };
-      window.addEventListener("afterprint", resetZoom);
-      window.print();
-      setTimeout(resetZoom, 1500);
+    document.getElementById("handover-excel-btn").addEventListener("click", () => exportHandoverExcel(null));
+    document.getElementById("handover-shift-btn").addEventListener("click", event => {
+      event.stopPropagation();
+      document.getElementById("handover-shift-menu").classList.toggle("show");
     });
-    document.getElementById("handover-excel-btn").addEventListener("click", exportHandoverExcel);
-    document.getElementById("handover-copy-btn").addEventListener("click", async () => {
-      const date = document.getElementById("handover-date").value || localDateISO();
-      const shift = document.getElementById("handover-shift").value || "ca1";
-      const visible = incidents.filter(item => item.status !== "cancelled");
-      const shiftItems = visible.filter(item => incidentInDateAndShift(item, date, shift));
-      const pendingItems = getActiveRecords();
-      const text = buildHandoverText(date, shift, shiftItems, pendingItems);
-      try {
-        await navigator.clipboard.writeText(text);
-      } catch (_) {}
-      showToast("Đã sao chép nội dung báo cáo giao ca.");
+    document.querySelectorAll("[data-export-shift]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("handover-shift-menu").classList.remove("show");
+        exportHandoverExcel(btn.dataset.exportShift);
+      });
     });
-    document.getElementById("handover-save-btn").addEventListener("click", async () => {
-      if (!currentUser) {
-        showToast("Hãy đăng nhập trước khi lưu giao ca.");
-        return;
-      }
-      const btn = document.getElementById("handover-save-btn");
-      btn.disabled = true;
-      try {
-        const date = document.getElementById("handover-date").value || localDateISO();
-        const shift = document.getElementById("handover-shift").value || "ca1";
-        const state = getCurrentShiftState();
-        await db.collection("handovers").add({
-          date,
-          shift,
-          devices: state.devices,
-          vms: state.vms,
-          shiftManual: state.shiftManual,
-          pendingManual: state.pendingManual,
-          backupStatus: state.backupStatus,
-          anttStatus: state.antt,
-          logger: state.logger,
-          fromLeader: state.fromLeader,
-          toLeader: state.toLeader,
-          createdAt: firebase.firestore.FieldValue.serverTimestamp(),
-          createdBy: currentUser.uid
-        });
-        showToast("Đã lưu Nhật ký giao nhận ca lên Firestore.");
-      } catch (err) {
-        console.error("Lưu giao ca:", err);
-        showConnectionError("Không lưu được báo cáo giao ca. Kiểm tra Firestore Rules cho collection 'handovers'.");
-      } finally {
-        btn.disabled = false;
+    document.addEventListener("click", event => {
+      const menu = document.getElementById("handover-shift-menu");
+      if (menu && !event.target.closest(".shift-export-wrap")) {
+        menu.classList.remove("show");
       }
     });
+
     document.querySelectorAll("[data-eq-tab]").forEach(btn => {
       btn.addEventListener("click", () => {
         const tab = btn.dataset.eqTab;
@@ -2861,6 +3412,93 @@ async function cancelIncident(record, button = null) {
       }
     });
 
+    document.getElementById("open-field-report-btn").addEventListener("click", () => {
+      document.getElementById("mt-main-view").hidden = true;
+      document.getElementById("mt-field-report-view").hidden = false;
+      renderFieldReports();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("close-field-report-btn").addEventListener("click", () => {
+      document.getElementById("mt-field-report-view").hidden = true;
+      document.getElementById("mt-main-view").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("fr-search").addEventListener("input", renderFieldReports);
+    document.getElementById("fr-status-filter").addEventListener("change", renderFieldReports);
+    document.getElementById("fr-date").value = localDateISO();
+
+    document.getElementById("field-report-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const form = event.currentTarget;
+      const btn = document.getElementById("fr-submit-btn");
+      const data = new FormData(form);
+
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+      try {
+        const state = data.get("state") || "progress";
+        const isDone = state === "done";
+        const record = {
+          id: `FR-${Date.now().toString().slice(-8)}`,
+          route: data.get("route"),
+          km: String(data.get("km") || "").trim(),
+          date: data.get("date"),
+          time: data.get("time"),
+          category: data.get("category") || "Bảo dưỡng định kỳ",
+          workItem: String(data.get("workItem") || "").trim(),
+          unit: String(data.get("unit") || "").trim(),
+          inspector: String(data.get("inspector") || "").trim(),
+          state,
+          status: data.get("status") || "Đạt yêu cầu",
+          notes: String(data.get("notes") || "").trim(),
+          photoUrl: "",
+          photoUrls: [],
+          createdAt: new Date().toISOString(),
+          createdBy: currentUser.uid
+        };
+        await fieldReportsCollection.doc(record.id).set(record);
+        const mtRecord = {
+          id: `MT-${Date.now().toString().slice(-8)}`,
+          fieldReportId: record.id,
+          route: record.route,
+          category: record.category,
+          title: record.workItem,
+          km: record.km,
+          startDate: record.date,
+          startTime: record.time,
+          unit: record.unit,
+          state: isDone ? "done" : "progress",
+          endDate: isDone ? record.date : "",
+          endTime: isDone ? record.time : "",
+          content: record.notes,
+          note: [record.status, record.inspector ? `Kiểm tra: ${record.inspector}` : ""].filter(Boolean).join(" · "),
+          photoUrl: "",
+          photoUrls: [],
+          photoPublicIds: [],
+          photoDeleteTokens: [],
+          createdAt: record.createdAt,
+          createdBy: currentUser.uid
+        };
+        await maintenanceLogsCollection.doc(mtRecord.id).set(mtRecord);
+        form.reset();
+        document.getElementById("fr-date").value = localDateISO();
+        showToast("Đã lưu Báo cáo Hiện trường.");
+      } catch (err) {
+        console.error(err);
+        showConnectionError("Lỗi lưu Báo cáo Hiện trường: " + (err.message || "Không xác định"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu Báo cáo Hiện trường";
+      }
+    });
+
+    document.getElementById("mt-search").addEventListener("input", renderMaintenance);
+    document.getElementById("mt-status-filter").addEventListener("change", renderMaintenance);
+    document.getElementById("mt-month-filter").addEventListener("change", renderMaintenance);
+
     document.getElementById("thietbi-form").addEventListener("submit", async event => {
       event.preventDefault();
       if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
@@ -2877,10 +3515,10 @@ async function cancelIncident(record, button = null) {
         issueType: String(data.get("issueType") || "").trim(),
         detail: String(data.get("detail") || "").trim(),
         state: data.get("state") || "open",
-        handlerUnit: String(data.get("handlerUnit") || "").trim(),
-        coordUnit: String(data.get("coordUnit") || "").trim(),
-        fixDate: data.get("fixDate") || "",
-        fixTime: data.get("fixTime") || "",
+        handlerUnit: "",
+        coordUnit: "",
+        fixDate: "",
+        fixTime: "",
         note: String(data.get("note") || "").trim(),
         createdAt: new Date().toISOString(),
         createdBy: currentUser.uid
@@ -2894,14 +3532,13 @@ async function cancelIncident(record, button = null) {
         const pushed = await sendToGoogleSheet(buildDeviceSheetPayload(record));
         form.reset();
         document.getElementById("tb-date").value = localDateISO();
-        document.getElementById("tb-handler").value = "TMC Vạn Thiện";
         showToast(pushed ? "Đã lưu thiết bị và đẩy sang sheet THIETBI." : "Đã lưu thiết bị (chưa lưu URL Google Sheets).");
       } catch (err) {
         console.error(err);
         showConnectionError("Lỗi lưu/đẩy Thiết bị: " + (err.message || "Không xác định"));
       } finally {
         btn.disabled = false;
-        btn.textContent = "Lưu Thiết bị";
+        btn.textContent = "Thêm thiết bị";
       }
     });
 
@@ -2978,7 +3615,8 @@ async function cancelIncident(record, button = null) {
       const form = event.currentTarget;
       const button = document.getElementById("create-incident-button");
       const data = new FormData(form);
-      const file = document.getElementById("photo").files[0] || null;
+      const photoFiles = Array.from(document.getElementById("photo").files || []);
+      const file = photoFiles[0] || null;
 
       const record = {
         id:`SC-${Date.now().toString().slice(-8)}`,
@@ -3012,11 +3650,14 @@ async function cancelIncident(record, button = null) {
 
       try {
         // Tải ảnh lên Cloudinary trước, sau đó lưu URL cùng sự cố trên Firestore.
-        if (file) {
-  const uploadedPhoto = await uploadIncidentImage(file);
-  record.photoUrl = uploadedPhoto.photoUrl;
-  record.photoPublicId = uploadedPhoto.photoPublicId;
-}
+        if (photoFiles.length) {
+          const uploadedPhotos = await Promise.all(photoFiles.map(f => uploadIncidentImage(f)));
+          record.photoUrls = uploadedPhotos.map(u => u.photoUrl);
+          record.photoPublicIds = uploadedPhotos.map(u => u.photoPublicId);
+          record.photoDeleteTokens = uploadedPhotos.map(u => u.deleteToken || "");
+          record.photoUrl = record.photoUrls[0] || "";
+          record.photoPublicId = record.photoPublicIds[0] || "";
+        }
 
         await incidentsCollection.doc(record.id).set(record);
         form.reset();
