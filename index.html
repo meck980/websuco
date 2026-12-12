@@ -820,7 +820,10 @@
               <h1>Duy Tu &amp; Bảo Dưỡng</h1>
               <p class="subtitle">Quản lý kế hoạch, bảo dưỡng định kỳ và công tác duy tu trên tuyến.</p>
             </div>
-            <button class="button button-primary" type="button" id="open-field-report-btn">Báo cáo Hiện trường</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="button button-secondary" type="button" id="open-route-issues-btn">Tồn tại trên tuyến</button>
+              <button class="button button-primary" type="button" id="open-field-report-btn">Báo cáo Hiện trường</button>
+            </div>
           </div>
 
           <section class="stats-grid" id="mt-stats" style="margin-bottom:16px">
@@ -874,9 +877,7 @@
                   <div class="field"><label for="fr-category">Phân loại <span class="required">*</span></label><select class="field-select" id="fr-category" name="category" required><option value="Bảo dưỡng định kỳ">Bảo dưỡng định kỳ</option><option value="Duy tu thường xuyên">Duy tu thường xuyên</option><option value="Sửa chữa đột xuất">Sửa chữa đột xuất</option><option value="Kiểm tra / Hiệu chuẩn">Kiểm tra / Hiệu chuẩn</option></select></div>
                   <div class="field"><label for="fr-work-item">Hạng mục / Công việc <span class="required">*</span></label><input class="field-input" id="fr-work-item" name="workItem" list="fr-work-datalist" placeholder="Nhập hoặc chọn hạng mục..." required><datalist id="fr-work-datalist"></datalist></div>
                   <div class="field"><label for="fr-unit">Đơn vị thực hiện</label><select class="field-select" id="fr-unit" name="unit"></select></div>
-                  <div class="field"><label for="fr-inspector">Người kiểm tra</label><input class="field-input" id="fr-inspector" name="inspector" placeholder="Ví dụ: Nguyễn Văn A"></div>
-                  <div class="field"><label for="fr-state">Trạng thái thực hiện <span class="required">*</span></label><select class="field-select" id="fr-state" name="state" required><option value="progress">Đang thực hiện</option><option value="done">Đã hoàn thành</option></select></div>
-                  <div class="field"><label for="fr-status">Đánh giá hiện trường <span class="required">*</span></label><select class="field-select" id="fr-status" name="status" required><option value="Đạt yêu cầu">Đạt yêu cầu</option><option value="Đang thi công / Đảm bảo ATGT">Đang thi công / Đảm bảo ATGT</option><option value="Cần khắc phục thêm">Cần khắc phục thêm</option><option value="Chưa đảm bảo">Chưa đảm bảo</option></select></div>
+                  <div class="field"><label for="fr-inspector">Đơn vị kiểm tra</label><select class="field-select" id="fr-inspector" name="inspector"></select></div>
                   <div class="field full"><label for="fr-notes">Nội dung / Nhận xét hiện trường <span class="required">*</span></label><textarea class="field-input" id="fr-notes" name="notes" rows="3" placeholder="Mô tả tình trạng hiện trường, khối lượng thực tế, an toàn giao thông..." required style="min-height:82px;resize:vertical"></textarea></div>
                 </div>
                 <div class="form-actions">
@@ -891,18 +892,72 @@
                 <div><div class="section-title">Danh sách Báo cáo Hiện trường</div><div class="section-subtitle" id="fr-count">0 báo cáo</div></div>
                 <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
                   <input class="search-input" id="fr-search" type="search" placeholder="Tìm tuyến, lý trình, nội dung...">
-                  <select class="filter-select" id="fr-status-filter">
-                    <option value="all">Tất cả đánh giá</option>
-                    <option value="Đạt yêu cầu">Đạt yêu cầu</option>
-                    <option value="Đang thi công / Đảm bảo ATGT">Đang thi công / Đảm bảo ATGT</option>
-                    <option value="Cần khắc phục thêm">Cần khắc phục thêm</option>
-                    <option value="Chưa đảm bảo">Chưa đảm bảo</option>
-                  </select>
+
                 </div>
               </div>
             </section>
             <div class="incident-list" id="fr-list"></div>
             <div class="empty-state" id="fr-empty" hidden>Chưa có Báo cáo Hiện trường nào.</div>
+          </div>
+
+          <div id="mt-route-issues-view" hidden>
+            <div class="page-heading">
+              <div>
+                <h1>Tồn tại trên tuyến</h1>
+                <p class="subtitle">Quản lý tồn tại riêng theo từng tuyến (QL45-NS &amp; NS-DC) và đồng bộ sang Google Sheets.</p>
+              </div>
+              <button class="button button-secondary" type="button" id="close-route-issues-btn">← Quay lại Duy Tu &amp; Bảo Dưỡng</button>
+            </div>
+
+            <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+              <button class="button button-primary" type="button" id="ri-tab-ql45" data-ri-tab="QL45-NS">Tuyến QL45-NS</button>
+              <button class="button button-secondary" type="button" id="ri-tab-nsdc" data-ri-tab="NS-DC">Tuyến NS-DC</button>
+            </div>
+
+            <section class="panel form-panel" style="margin-bottom:16px">
+              <div class="section-heading">
+                <div>
+                  <div class="section-title" id="ri-form-title">Ghi nhận Tồn tại Tuyến QL45-NS</div>
+                  <div class="section-subtitle">Nhập đúng mẫu bảng (Lý trình, Loại, Hướng, Ngày, Tồn Tại, Ghi chú) để đồng bộ vào đúng sheet.</div>
+                </div>
+              </div>
+              <form id="route-issue-form">
+                <div class="form-grid">
+                  <div class="field"><label for="ri-km">Lý trình <span class="required">*</span></label><input class="field-input" id="ri-km" name="km" placeholder="Ví dụ: KM384+980" required></div>
+                  <div class="field"><label for="ri-type">Loại <span class="required">*</span></label><input class="field-input" id="ri-type" name="issueType" list="ri-type-datalist" placeholder="Ví dụ: Hư hỏng mặt đường, ATGT..." required><datalist id="ri-type-datalist"><option value="Hư hỏng mặt đường"><option value="Biển báo / ATGT"><option value="Hộ lan / Khe co giãn"><option value="Thoát nước / Taluy"><option value="Chiếu sáng / Thiết bị"><option value="Khác"></datalist></div>
+                  <div class="field"><label for="ri-direction">Hướng <span class="required">*</span></label><select class="field-select" id="ri-direction" name="direction" required><option value="Trái tuyến">Trái tuyến</option><option value="Phải tuyến">Phải tuyến</option><option value="Hai chiều">Hai chiều</option><option value="Nút giao">Nút giao</option></select></div>
+                  <div class="field"><label for="ri-date">Ngày <span class="required">*</span></label><input class="field-input" type="date" id="ri-date" name="date" required></div>
+                  <div class="field full"><label for="ri-content">Tồn Tại <span class="required">*</span></label><textarea class="field-input" id="ri-content" name="content" rows="3" placeholder="Mô tả chi tiết tồn tại trên tuyến..." required style="min-height:82px;resize:vertical"></textarea></div>
+                  <div class="field full"><label for="ri-note">Ghi chú</label><input class="field-input" id="ri-note" name="note" placeholder="Ghi chú thêm / đơn vị xử lý / tình trạng..."></div>
+                  <div class="field full">
+                    <label>Ảnh hiện trường (<span id="ri-form-photo-count">0</span>)</label>
+                    <div id="ri-form-photo-preview" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
+                      <span class="image-hint">Chưa có ảnh</span>
+                    </div>
+                    <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                      <input type="file" id="ri-photos" accept="image/*" multiple style="display:none">
+                      <label for="ri-photos" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh (chọn 1 hoặc nhiều)</label>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-actions">
+                  <button class="button button-secondary" type="reset" id="ri-reset-btn">Xóa nội dung</button>
+                  <button class="button button-primary" type="submit" id="ri-submit-btn">Lưu Tồn tại</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel" style="margin-bottom:13px">
+              <div class="panel-heading" style="margin:0;flex-wrap:wrap;gap:10px">
+                <div><div class="section-title" id="ri-list-title">Danh sách Tồn tại Tuyến QL45-NS</div><div class="section-subtitle" id="ri-count">0 tồn tại</div></div>
+                <div class="toolbar" style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input class="search-input" id="ri-search" type="search" placeholder="Tìm lý trình, loại, tồn tại...">
+
+                </div>
+              </div>
+            </section>
+            <div class="incident-list" id="ri-list"></div>
+            <div class="empty-state" id="ri-empty" hidden>Chưa có tồn tại nào trên tuyến này.</div>
           </div>
         </section>
 
@@ -942,6 +997,7 @@
     const deviceLogsCollection = db.collection("deviceLogs");
     const maintenanceLogsCollection = db.collection("maintenanceLogs");
     const fieldReportsCollection = db.collection("fieldReports");
+    const routeIssuesCollection = db.collection("routeIssues");
     const settingsDocument = db.collection("appConfig").doc("main");
 
     const DEFAULT_SETTINGS = {
@@ -957,7 +1013,12 @@
       deviceHandlers:[],
       deviceUnits:[],
       maintenanceUnits:[],
-      sheetWebhookUrl:""
+      inspectionUnits:[],
+      sheetWebhookUrl:"",
+      routeIssueSheetUrl:"",
+      tempPhotoFolderId:"1MrzcgZv4s6CLjcFuc7olaPXUFoc6bBXY",
+      maintenancePhotoFolderId:"1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG",
+      routeIssuePhotoFolderId:""
     };
 
     const STATUS_LABELS = {
@@ -971,6 +1032,7 @@
     let deviceLogs = [];
     let maintenanceLogs = [];
     let fieldReports = [];
+    let routeIssues = [];
     let settings = { ...DEFAULT_SETTINGS };
     let currentUser = null;
     let toastTimer;
@@ -979,6 +1041,34 @@
     let unsubscribeDeviceLogs = null;
     let unsubscribeMaintenanceLogs = null;
     let unsubscribeFieldReports = null;
+    let unsubscribeRouteIssues = null;
+    const openRouteIssueIds = new Set();
+    let activeRouteIssueTab = "QL45-NS";
+    let pendingRouteIssuePhotos = [];
+
+    function renderPendingRouteIssuePhotos() {
+      const box = document.getElementById("ri-form-photo-preview");
+      const countEl = document.getElementById("ri-form-photo-count");
+      if (countEl) countEl.textContent = String(pendingRouteIssuePhotos.length);
+      if (!box) return;
+      if (!pendingRouteIssuePhotos.length) {
+        box.innerHTML = '<span class="image-hint">Chưa có ảnh</span>';
+        return;
+      }
+      box.innerHTML = pendingRouteIssuePhotos.map((item, idx) => `
+        <div style="position:relative;display:inline-block">
+          <img src="${item.previewUrl}" alt="Ảnh hiện trường ${idx + 1}" style="height:92px;width:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);display:block">
+          <button type="button" data-ri-pending-del="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
+        </div>`).join("");
+      box.querySelectorAll("[data-ri-pending-del]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.dataset.riPendingDel);
+          const removed = pendingRouteIssuePhotos.splice(i, 1)[0];
+          if (removed && removed.previewUrl) URL.revokeObjectURL(removed.previewUrl);
+          renderPendingRouteIssuePhotos();
+        });
+      });
+    }
     let unsubscribeSettings = null;
     const openRecordIds = new Set();
 
@@ -1069,42 +1159,86 @@
       renderSelectOptions(document.getElementById("bb-content"), settings.vmsContents || [], "Chọn nội dung biển báo");
       renderSelectOptions(document.getElementById("fr-route"), settings.routes || [], "Chọn tuyến");
       renderSelectOptions(document.getElementById("fr-unit"), settings.maintenanceUnits || [], "Chọn đơn vị thực hiện");
+      renderSelectOptions(document.getElementById("fr-inspector"), settings.inspectionUnits || [], "Chọn đơn vị kiểm tra");
+    }
+
+    const TEMP_DRIVE_FOLDER_ID = "1MrzcgZv4s6CLjcFuc7olaPXUFoc6bBXY";
+    const MT_DRIVE_FOLDER_ID = "1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG";
+
+    function extractDriveFolderId(urlOrId) {
+      const raw = String(urlOrId || "").trim();
+      if (!raw) return "";
+      const m = raw.match(/\/folders\/([a-zA-Z0-9-_]+)/);
+      if (m) return m[1];
+      if (!raw.includes("/")) return raw;
+      return "";
+    }
+
+    function readFileAsBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const dataUrl = String(reader.result || "");
+          const idx = dataUrl.indexOf(",");
+          resolve(idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl);
+        };
+        reader.onerror = () => reject(new Error("Không đọc được tệp ảnh."));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function base64ToBlob(base64, mimeType = "image/jpeg") {
+      const bin = atob(base64);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mimeType });
+    }
+
+    async function callAppsScriptJson(payload) {
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!webhookUrl) {
+        throw new Error("Chưa lưu URL Google Apps Script trong mục Cài đặt.");
+      }
+      const response = await fetch(webhookUrl, {
+        method: "POST",
+        redirect: "follow",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const text = await response.text();
+      let result = null;
+      try { result = JSON.parse(text); } catch (_) {}
+      if (!response.ok || !result || result.ok !== true) {
+        throw new Error((result && result.error) || "Apps Script không trả về kết quả hợp lệ. Hãy kiểm tra triển khai 'Phiên bản mới' và quyền 'Bất kỳ ai (Anyone)'.");
+      }
+      return result;
     }
 
     async function uploadIncidentImage(file) {
-  if (!file || !file.type.startsWith("image/")) {
-    throw new Error("Vui lòng chọn tệp ảnh hợp lệ.");
-  }
-
-  if (file.size > 8 * 1024 * 1024) {
-    throw new Error("Ảnh không được lớn hơn 8 MB.");
-  }
-
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
-  formData.append("folder", "incident-photos");
-
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
-    { method: "POST", body: formData }
-  );
-  const result = await response.json().catch(() => ({}));
-
-  if (!response.ok) {
-    throw new Error(result.error?.message || "Không tải được ảnh lên Cloudinary.");
-  }
-
-  if (!result.secure_url || !result.public_id) {
-    throw new Error("Cloudinary không trả về đủ thông tin ảnh.");
-  }
-
-  return {
-    photoUrl: result.secure_url,
-    photoPublicId: result.public_id,
-    deleteToken: result.delete_token || ""
-  };
-}
+      if (!file || !file.type.startsWith("image/")) {
+        throw new Error("Vui lòng chọn tệp ảnh hợp lệ.");
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        throw new Error("Ảnh không được lớn hơn 8 MB.");
+      }
+      const base64Data = await readFileAsBase64(file);
+      const result = await callAppsScriptJson({
+        action: "uploadTempPhoto",
+        folderId: extractDriveFolderId(settings.tempPhotoFolderId) || TEMP_DRIVE_FOLDER_ID,
+        fileName: file.name || `photo_${Date.now()}.jpg`,
+        mimeType: file.type || "image/jpeg",
+        base64Data
+      });
+      if (!result.fileId || !result.photoUrl) {
+        throw new Error("Google Drive không trả về đủ thông tin ảnh.");
+      }
+      return {
+        photoUrl: result.photoUrl,
+        photoPublicId: result.fileId,
+        deleteToken: result.fileId
+      };
+    }
 
     async function updateIncident(id, patch) {
       if (!currentUser) throw new Error("Bạn chưa đăng nhập.");
@@ -1132,7 +1266,8 @@
         ["vmsContents","Nội dung biển báo VMS","Danh sách nội dung phát biển VMS để chọn nhanh."],
         ["deviceHandlers","Đơn vị xử lý (khắc phục) thiết bị","Danh sách đơn vị xử lý (khắc phục) để chọn trong phần Thiết bị."],
         ["deviceUnits","Đơn vị phối hợp thiết bị","Danh sách đơn vị phối hợp dùng riêng cho phần Thiết bị."],
-        ["maintenanceUnits","Đơn vị duy tu & bảo dưỡng","Danh sách đơn vị thực hiện trong mục Duy Tu & Bảo Dưỡng."]
+        ["maintenanceUnits","Đơn vị duy tu & bảo dưỡng","Danh sách đơn vị thực hiện trong mục Duy Tu & Bảo Dưỡng."],
+        ["inspectionUnits","Đơn vị kiểm tra (Duy tu)","Danh sách đơn vị kiểm tra trong mục Duy Tu & Bảo Dưỡng."]
       ];
       const root = document.getElementById("settings-grid");
 
@@ -1194,6 +1329,31 @@
             <button class="button button-secondary button-small" type="button" id="sheet-test-button">Kiểm tra</button>
             <button class="button button-primary button-small" type="submit">Lưu URL</button>
           </form>
+          <p style="margin-top:14px">Đường dẫn (hoặc ID) file Google Sheet riêng cho <strong>Tồn tại trên tuyến</strong> (có 2 sheet <code>QL45-NS</code> và <code>NS-DC</code>):</p>
+          <form class="setting-add" id="route-issue-sheet-form">
+            <input id="route-issue-sheet-input" type="text" value="${escapeHTML(settings.routeIssueSheetUrl || "")}"
+              placeholder="https://docs.google.com/spreadsheets/d/.../edit">
+            <button class="button button-primary button-small" type="submit">Lưu đường dẫn</button>
+          </form>
+
+          <p style="margin-top:16px"><strong>Đường dẫn / ID thư mục Google Drive lưu ảnh</strong> (dán link thư mục hoặc mã ID):</p>
+          <form id="drive-folders-form" style="display:grid;gap:8px;margin-top:6px">
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="temp-photo-folder-input">Thư mục Lưu trữ ảnh (tạm)</label>
+              <input class="field-input" id="temp-photo-folder-input" type="text" value="${escapeHTML(settings.tempPhotoFolderId || TEMP_DRIVE_FOLDER_ID)}" placeholder="Link hoặc ID thư mục lưu trữ ảnh tạm...">
+            </div>
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="mt-photo-folder-input">Thư mục Ảnh duy tu bảo dưỡng</label>
+              <input class="field-input" id="mt-photo-folder-input" type="text" value="${escapeHTML(settings.maintenancePhotoFolderId || MT_DRIVE_FOLDER_ID)}" placeholder="Link hoặc ID thư mục ảnh duy tu bảo dưỡng...">
+            </div>
+            <div style="display:grid;gap:4px">
+              <label style="font-size:12px;color:var(--muted)" for="ri-photo-folder-input">Thư mục Ảnh tồn tại trên tuyến</label>
+              <input class="field-input" id="ri-photo-folder-input" type="text" value="${escapeHTML(settings.routeIssuePhotoFolderId || "")}" placeholder="Link hoặc ID thư mục ảnh tồn tại (để trống nếu tải về máy)...">
+            </div>
+            <div>
+              <button class="button button-primary button-small" type="submit">Lưu thư mục Drive</button>
+            </div>
+          </form>
         </section>
       `);
 
@@ -1239,6 +1399,45 @@
         } finally {
           btn.disabled = false;
           btn.textContent = "Kiểm tra";
+        }
+      });
+
+      document.getElementById("drive-folders-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const rawTemp = document.getElementById("temp-photo-folder-input").value.trim();
+        const rawMt = document.getElementById("mt-photo-folder-input").value.trim();
+        const rawRi = document.getElementById("ri-photo-folder-input").value.trim();
+        const prev = {
+          tempPhotoFolderId: settings.tempPhotoFolderId || "",
+          maintenancePhotoFolderId: settings.maintenancePhotoFolderId || "",
+          routeIssuePhotoFolderId: settings.routeIssuePhotoFolderId || ""
+        };
+        settings.tempPhotoFolderId = extractDriveFolderId(rawTemp) || rawTemp || TEMP_DRIVE_FOLDER_ID;
+        settings.maintenancePhotoFolderId = extractDriveFolderId(rawMt) || rawMt || MT_DRIVE_FOLDER_ID;
+        settings.routeIssuePhotoFolderId = extractDriveFolderId(rawRi) || rawRi;
+        try {
+          await persistSettings();
+          renderSettings();
+          showToast("Đã lưu cấu hình 3 thư mục Google Drive.");
+        } catch (err) {
+          Object.assign(settings, prev);
+          console.error(err);
+          showConnectionError("Không lưu được cấu hình thư mục Drive.");
+        }
+      });
+
+      document.getElementById("route-issue-sheet-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const url = document.getElementById("route-issue-sheet-input").value.trim();
+        const previous = settings.routeIssueSheetUrl || "";
+        settings.routeIssueSheetUrl = url;
+        try {
+          await persistSettings();
+          showToast(url ? "Đã lưu đường dẫn Google Sheet Tồn tại trên tuyến." : "Đã xóa đường dẫn Google Sheet Tồn tại.");
+        } catch (err) {
+          settings.routeIssueSheetUrl = previous;
+          console.error(err);
+          showConnectionError("Không lưu được đường dẫn file Tồn tại.");
         }
       });
 
@@ -1682,20 +1881,47 @@ async function cancelIncident(record, button = null) {
       return [...new Set(list)];
     }
 
-    async function deleteFromCloudinaryByTokens(tokens) {
-      const valid = (tokens || []).filter(Boolean);
+    function extractDriveFileId(idOrToken, url) {
+      const candidate = String(idOrToken || "").trim();
+      if (candidate && !candidate.includes("/") && !candidate.startsWith("http")) return candidate;
+      const m = String(url || "").match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      return m ? m[1] : "";
+    }
+
+    async function deleteFromDriveByIds(ids) {
+      const valid = [...new Set((ids || []).map(v => String(v || "").trim()).filter(v => v && !v.includes("/")))];
       if (!valid.length) return 0;
+      try {
+        const res = await callAppsScriptJson({ action: "deleteDriveFiles", fileIds: valid });
+        return Number(res.deleted || valid.length);
+      } catch (_) {
+        return 0;
+      }
+    }
+
+    async function deleteFromCloudinaryByTokens(tokens) {
+      const driveIds = [];
+      const cldTokens = [];
+      for (const t of (tokens || [])) {
+        const v = String(t || "").trim();
+        if (!v) continue;
+        if (!v.includes("/") && v.length >= 20 && !v.startsWith("cld_")) driveIds.push(v);
+        else cldTokens.push(v);
+      }
       let deleted = 0;
-      await Promise.all(valid.map(async token => {
-        try {
-          const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/delete_by_token`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ token })
-          });
-          if (res.ok) deleted++;
-        } catch (_) {}
-      }));
+      if (driveIds.length) deleted += await deleteFromDriveByIds(driveIds);
+      if (cldTokens.length) {
+        await Promise.all(cldTokens.map(async token => {
+          try {
+            const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/delete_by_token`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ token })
+            });
+            if (res.ok) deleted++;
+          } catch (_) {}
+        }));
+      }
       return deleted;
     }
 
@@ -1715,10 +1941,12 @@ async function cancelIncident(record, button = null) {
       const rawDate = item.startDate || item.date || (item.createdAt ? String(item.createdAt).slice(0, 10) : "");
       const datePart = formatDateVN(rawDate).replace(/\//g, "-");
       const folderName = [rawKm, datePart].filter(Boolean).join("_") || "DuyTu";
+      const ids = Array.isArray(item.photoPublicIds) ? item.photoPublicIds : (item.photoPublicId ? [item.photoPublicId] : []);
+      const driveIds = urls.map((u, idx) => extractDriveFileId(ids[idx], u));
 
       const pushed = await sendToGoogleSheet({
         action: "saveMaintenancePhoto",
-        folderId: "1t5R1oIg8RKDPvSU0RaUlXCvPSv7zdSdG",
+        folderId: extractDriveFolderId(settings.maintenancePhotoFolderId) || MT_DRIVE_FOLDER_ID,
         folderName,
         km: rawKm,
         title: String(item.title || "").trim(),
@@ -1726,13 +1954,14 @@ async function cancelIncident(record, button = null) {
         date: datePart,
         time: String(item.startTime || "").trim(),
         photoUrl: urls[0],
-        photoUrls: urls
+        photoUrls: urls,
+        photoIds: driveIds
       });
       if (!pushed) {
         throw new Error("Không gửi được yêu cầu lưu ảnh sang Google Drive.");
       }
 
-      await deleteFromCloudinaryByTokens(item.photoDeleteTokens || []);
+      await deleteFromDriveByIds(driveIds);
 
       await maintenanceLogsCollection.doc(item.id).set({
         photoUrl: "",
@@ -1755,7 +1984,7 @@ async function cancelIncident(record, button = null) {
       item.photoPublicIds = [];
       item.photoDeleteTokens = [];
       renderMaintenance();
-      showToast(`Đã lưu ${urls.length} ảnh vào thư mục "${folderName}" trên Google Drive và xóa dữ liệu tạm.`);
+      showToast(`Đã lưu ${urls.length} ảnh vào thư mục "${folderName}" trên Google Drive và xóa ảnh khỏi thư mục tạm.`);
     }
 
     async function saveAndPurgeEventPhotos(item, { collectionRef, fieldReportId, noFolder = false } = {}) {
@@ -1775,10 +2004,21 @@ async function cancelIncident(record, button = null) {
         ? ([rawType, rawKm].filter(Boolean).join("_") || "AnhSuCo")
         : folderName;
 
+      const rawIds = Array.isArray(item.photoPublicIds) ? item.photoPublicIds : (item.photoPublicId ? [item.photoPublicId] : []);
+      const driveIdsToDelete = [];
+
       const blobs = await Promise.all(urls.map(async (url, idx) => {
-        const res = await fetch(url);
-        if (!res.ok) throw new Error(`Không tải được ảnh ${idx + 1} từ Cloudinary.`);
-        const blob = await res.blob();
+        const driveId = extractDriveFileId(rawIds[idx], url);
+        let blob;
+        if (driveId) {
+          driveIdsToDelete.push(driveId);
+          const fileRes = await callAppsScriptJson({ action: "getDriveFileBase64", fileId: driveId });
+          blob = base64ToBlob(fileRes.base64, fileRes.mimeType || "image/jpeg");
+        } else {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(`Không tải được ảnh ${idx + 1}.`);
+          blob = await res.blob();
+        }
         const ext = (blob.type && blob.type.split("/")[1]) ? blob.type.split("/")[1].replace("jpeg", "jpg") : "jpg";
         const suffix = urls.length > 1 ? `_${idx + 1}` : "";
         const filename = `${fileBase}${suffix}.${ext}`;
@@ -1815,8 +2055,8 @@ async function cancelIncident(record, button = null) {
         }
       }
 
-      // Xóa dữ liệu lưu trữ trên Cloudinary bằng delete_token
-      await deleteFromCloudinaryByTokens(item.photoDeleteTokens || []);
+      // Xóa ảnh tạm trên Google Drive sau khi đã lưu về máy thành công
+      await deleteFromDriveByIds(driveIdsToDelete);
 
       // Xóa toàn bộ ảnh khỏi sự kiện trên Firestore (không để lại)
       if (collectionRef) {
@@ -1837,7 +2077,7 @@ async function cancelIncident(record, button = null) {
         } catch (_) {}
       }
 
-      showToast(noFolder ? `Đã lưu ${blobs.length} ảnh (${fileBase}) và xóa ảnh khỏi sự cố.` : `Đã lưu ${blobs.length} ảnh vào thư mục "${folderName}" và xóa ảnh khỏi sự kiện & Cloudinary.`);
+      showToast(noFolder ? `Đã lưu ${blobs.length} ảnh (${fileBase}) và xóa ảnh khỏi thư mục tạm Drive.` : `Đã lưu ${blobs.length} ảnh vào thư mục "${folderName}" và xóa ảnh khỏi thư mục tạm Drive.`);
     }
 
     async function sendToGoogleSheet(payload) {
@@ -2693,7 +2933,7 @@ async function cancelIncident(record, button = null) {
         inp.addEventListener("change", async () => {
           const id = inp.dataset.bbEdit;
           const existing = signLogs.find(x => x.id === id);
-          if (existing && existing.state === "done") return;
+          
           const key = inp.dataset.bbKey;
           const val = inp.value;
           try {
@@ -2879,7 +3119,7 @@ async function cancelIncident(record, button = null) {
         inp.addEventListener("change", async () => {
           const id = inp.dataset.tbEdit;
           const existing = deviceLogs.find(x => x.id === id);
-          if (existing && existing.state === "done") return;
+          
           const key = inp.dataset.tbKey;
           const val = inp.value;
           try {
@@ -3094,7 +3334,7 @@ async function cancelIncident(record, button = null) {
         inp.addEventListener("change", async () => {
           const id = inp.dataset.mtEdit;
           const existing = maintenanceLogs.find(x => x.id === id);
-          if (existing && existing.state === "done") return;
+          
           const key = inp.dataset.mtKey;
           try {
             await maintenanceLogsCollection.doc(id).set({ [key]: inp.value }, { merge: true });
@@ -3145,7 +3385,7 @@ async function cancelIncident(record, button = null) {
           const files = Array.from(inp.files || []);
           if (!files.length) return;
           const existing = maintenanceLogs.find(x => x.id === id);
-          if (existing && existing.state === "done") return;
+          
           inp.disabled = true;
           try {
             const uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
@@ -3187,16 +3427,19 @@ async function cancelIncident(record, button = null) {
           const id = btn.dataset.mtDelPhoto;
           const idx = Number(btn.dataset.photoIdx);
           const existing = maintenanceLogs.find(x => x.id === id);
-          if (!existing || existing.state === "done") return;
+          if (!existing) return;
           const urls = getItemPhotoUrls(existing);
           const ids = Array.isArray(existing.photoPublicIds) ? [...existing.photoPublicIds] : [];
           const tokens = Array.isArray(existing.photoDeleteTokens) ? [...existing.photoDeleteTokens] : [];
+          const urlToDelete = urls[idx];
+          const idToDelete = extractDriveFileId(ids[idx], urlToDelete);
           const tokenToDelete = tokens[idx];
           urls.splice(idx, 1);
           if (idx < ids.length) ids.splice(idx, 1);
           if (idx < tokens.length) tokens.splice(idx, 1);
           try {
-            if (tokenToDelete) await deleteFromCloudinaryByTokens([tokenToDelete]);
+            if (idToDelete) await deleteFromDriveByIds([idToDelete]);
+            else if (tokenToDelete) await deleteFromCloudinaryByTokens([tokenToDelete]);
             await maintenanceLogsCollection.doc(id).set({
               photoUrl: urls[0] || "",
               photoUrls: urls,
@@ -3245,6 +3488,11 @@ async function cancelIncident(record, button = null) {
         btn.addEventListener("click", async () => {
           btn.disabled = true;
           try {
+            const targetItem = maintenanceLogs.find(x => x.id === btn.dataset.delMt);
+            if (targetItem) {
+              const targetIds = getItemPhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.photoPublicIds || [])[idx], u)).filter(Boolean);
+              if (targetIds.length) await deleteFromDriveByIds(targetIds);
+            }
             await maintenanceLogsCollection.doc(btn.dataset.delMt).delete();
             openMaintenanceIds.delete(btn.dataset.delMt);
             showToast("Đã xóa hạng mục Duy tu & Bảo dưỡng.");
@@ -3260,21 +3508,16 @@ async function cancelIncident(record, button = null) {
 
     function renderFieldReports() {
       const searchEl = document.getElementById("fr-search");
-      const statusEl = document.getElementById("fr-status-filter");
       const datalistEl = document.getElementById("fr-work-datalist");
       if (datalistEl) {
         const titles = [...new Set(maintenanceLogs.map(m => m.title).filter(Boolean))];
         datalistEl.innerHTML = titles.map(t => `<option value="${escapeHTML(t)}">`).join("");
       }
-      if (!searchEl || !statusEl) return;
+      if (!searchEl) return;
 
       const q = searchEl.value.trim().toLocaleLowerCase("vi");
-      const sf = statusEl.value;
       const items = fieldReports
-        .filter(it => {
-          if (sf !== "all" && it.status !== sf) return false;
-          return [it.route, it.km, it.workItem, it.inspector, it.status, it.notes, it.date].join(" ").toLocaleLowerCase("vi").includes(q);
-        })
+        .filter(it => [it.route, it.km, it.workItem, it.inspector, it.status, it.notes, it.date].join(" ").toLocaleLowerCase("vi").includes(q))
         .sort((a, b) => String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || "")));
 
       document.getElementById("fr-count").textContent = `${items.length} báo cáo`;
@@ -3286,12 +3529,12 @@ async function cancelIncident(record, button = null) {
           <div class="incident-card-top">
             <div>
               <div class="incident-title">${escapeHTML(it.route)} · ${escapeHTML(it.km)}${it.workItem ? ` · ${escapeHTML(it.workItem)}` : ""}</div>
-              <div class="incident-id">${formatDate(it.date)} · ${escapeHTML(it.time || "—")}${it.inspector ? ` · ${escapeHTML(it.inspector)}` : ""}</div>
+              <div class="incident-id">${formatDate(it.date)} · ${escapeHTML(it.time || "—")}${it.inspector ? ` · Đơn vị kiểm tra: ${escapeHTML(it.inspector)}` : ""}</div>
               <div class="detail-value" style="margin-top:6px;white-space:pre-wrap">${escapeHTML(it.notes || "")}</div>
               ${(() => { const imgs = getItemPhotoUrls(it); return imgs.length ? `<div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">${imgs.map(u => `<a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh hiện trường" style="max-height:130px;max-width:180px;object-fit:cover;border-radius:10px;border:1px solid var(--border)"></a>`).join("")}</div>` : ""; })()}
             </div>
             <div class="incident-actions">
-              <span class="status-badge ${badgeClass}">${escapeHTML(it.status || "Đạt yêu cầu")}</span>
+              ${it.status ? `<span class="status-badge ${badgeClass}">${escapeHTML(it.status)}</span>` : ""}
               <button class="button button-danger button-small" type="button" data-del-fr="${escapeHTML(it.id)}">Xóa</button>
             </div>
           </div>
@@ -3315,6 +3558,332 @@ async function cancelIncident(record, button = null) {
       });
     }
 
+    async function syncRouteIssueToGoogleSheet(record) {
+      const sheetUrl = String(settings.routeIssueSheetUrl || "").trim();
+      const webhookUrl = String(settings.sheetWebhookUrl || "").trim();
+      if (!sheetUrl || !webhookUrl) return { skipped: true };
+      return await callAppsScriptJson({
+        action: "syncRouteIssue",
+        sheetUrl,
+        targetTab: record.route,
+        id: record.id,
+        km: record.km || "",
+        issueType: record.issueType || "",
+        direction: record.direction || "",
+        date: formatDateVN(record.date),
+        content: record.content || "",
+        note: record.note || ""
+      });
+    }
+
+    function setRouteIssueTab(tab) {
+      activeRouteIssueTab = tab === "NS-DC" ? "NS-DC" : "QL45-NS";
+      const btnQl45 = document.getElementById("ri-tab-ql45");
+      const btnNsdc = document.getElementById("ri-tab-nsdc");
+      if (btnQl45 && btnNsdc) {
+        btnQl45.className = activeRouteIssueTab === "QL45-NS" ? "button button-primary" : "button button-secondary";
+        btnNsdc.className = activeRouteIssueTab === "NS-DC" ? "button button-primary" : "button button-secondary";
+      }
+      const formTitle = document.getElementById("ri-form-title");
+      const listTitle = document.getElementById("ri-list-title");
+      if (formTitle) formTitle.textContent = `Ghi nhận Tồn tại Tuyến ${activeRouteIssueTab}`;
+      if (listTitle) listTitle.textContent = `Danh sách Tồn tại Tuyến ${activeRouteIssueTab}`;
+      renderRouteIssues();
+    }
+
+    function renderRouteIssues() {
+      const searchEl = document.getElementById("ri-search");
+      if (!searchEl) return;
+
+      const q = searchEl.value.trim().toLocaleLowerCase("vi");
+      const items = routeIssues
+        .filter(it => {
+          if ((it.route || "QL45-NS") !== activeRouteIssueTab) return false;
+          return [it.route, it.km, it.issueType, it.direction, it.content, it.note, it.date].join(" ").toLocaleLowerCase("vi").includes(q);
+        })
+        .sort((a, b) => String(b.createdAt || b.date || "").localeCompare(String(a.createdAt || a.date || "")));
+
+      document.getElementById("ri-count").textContent = `${items.length} tồn tại`;
+      const list = document.getElementById("ri-list");
+      list.innerHTML = items.map((it, rowIdx) => {
+        const imgs = getItemPhotoUrls(it);
+        const isOpen = openRouteIssueIds.has(it.id);
+        return `
+        <article class="incident-card">
+          <div class="incident-card-top">
+            <div>
+              <div class="incident-title">${rowIdx + 1}. ${escapeHTML(it.km)}${it.issueType ? ` · ${escapeHTML(it.issueType)}` : ""}${it.direction ? ` · ${escapeHTML(it.direction)}` : ""}</div>
+              <div class="incident-id">Tuyến ${escapeHTML(it.route || activeRouteIssueTab)} · Ngày: ${formatDate(it.date)}${it.note ? ` · Ghi chú: ${escapeHTML(it.note)}` : ""}${it.savedToDriveFolder ? ` · Thư mục Drive: ${escapeHTML(it.savedToDriveFolder)}` : ""}</div>
+              <div class="detail-value" style="margin-top:6px;white-space:pre-wrap">${escapeHTML(it.content || "")}</div>
+            </div>
+            <div class="incident-actions">
+              <span class="status-badge done">Đã lưu</span>
+              ${(!it.savedToDriveFolder && imgs.length) ? `<button class="button button-secondary button-small" type="button" data-ri-save-photo="${escapeHTML(it.id)}">Lưu ảnh (${imgs.length})</button>` : ""}
+              <button class="button button-danger button-small" type="button" data-ri-del="${escapeHTML(it.id)}">Xóa</button>
+            </div>
+          </div>
+          <details class="record-details" data-ri-detail="${escapeHTML(it.id)}" ${isOpen ? "open" : ""}>
+            <summary>Thông tin, chỉnh sửa &amp; ảnh</summary>
+            <div class="edit-grid" style="margin-top:10px">
+              <div class="field"><label>Lý trình</label><input class="field-input" data-ri-edit="km" data-id="${escapeHTML(it.id)}" value="${escapeHTML(it.km || "")}"></div>
+              <div class="field"><label>Loại</label><input class="field-input" data-ri-edit="issueType" data-id="${escapeHTML(it.id)}" value="${escapeHTML(it.issueType || "")}"></div>
+              <div class="field"><label>Hướng</label><select class="field-select" data-ri-edit="direction" data-id="${escapeHTML(it.id)}">
+                ${["Trái tuyến","Phải tuyến","Hai chiều","Nút giao"].map(d => `<option value="${d}" ${it.direction === d ? "selected" : ""}>${d}</option>`).join("")}
+              </select></div>
+              <div class="field"><label>Ngày</label><input class="field-input" type="date" data-ri-edit="date" data-id="${escapeHTML(it.id)}" value="${escapeHTML(it.date || "")}"></div>
+              <div class="field full"><label>Tồn Tại</label><input class="field-input" data-ri-edit="content" data-id="${escapeHTML(it.id)}" value="${escapeHTML(it.content || "")}"></div>
+              <div class="field full"><label>Ghi chú</label><input class="field-input" data-ri-edit="note" data-id="${escapeHTML(it.id)}" value="${escapeHTML(it.note || "")}"></div>
+              <div class="field full">
+                <label>Ảnh hiện trường (${imgs.length})</label>
+                ${imgs.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">${imgs.map((u, idx) => `
+                  <div style="position:relative;display:inline-block">
+                    <a href="${escapeHTML(u)}" target="_blank" rel="noopener"><img src="${escapeHTML(u)}" alt="Ảnh tồn tại" style="height:84px;width:110px;object-fit:cover;border-radius:8px;border:1px solid var(--border)"></a>
+                    <button type="button" data-ri-del-photo="${escapeHTML(it.id)}" data-photo-idx="${idx}" title="Xóa ảnh này" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;border:none;background:rgba(15,23,42,.75);color:#fff;cursor:pointer;font-size:13px;line-height:1">×</button>
+                  </div>`).join("")}</div>` : `<div class="muted" style="font-size:12px;margin-bottom:6px">Chưa có ảnh đính kèm.</div>`}
+                <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                  <input type="file" accept="image/*" multiple data-ri-add-photo="${escapeHTML(it.id)}" id="ri-file-${escapeHTML(it.id)}" style="display:none">
+                  <label for="ri-file-${escapeHTML(it.id)}" class="button button-secondary button-small" style="cursor:pointer;margin:0">+ Thêm ảnh (chọn 1 hoặc nhiều)</label>
+                </div>
+              </div>
+            </div>
+          </details>
+        </article>`;
+      }).join("");
+      document.getElementById("ri-empty").hidden = items.length > 0;
+
+      list.querySelectorAll("[data-ri-detail]").forEach(det => {
+        det.addEventListener("toggle", () => {
+          if (det.open) openRouteIssueIds.add(det.dataset.riDetail);
+          else openRouteIssueIds.delete(det.dataset.riDetail);
+        });
+      });
+
+      list.querySelectorAll("[data-ri-edit]").forEach(el => {
+        el.addEventListener("change", async () => {
+          const id = el.dataset.id;
+          const field = el.dataset.riEdit;
+          const existing = routeIssues.find(x => x.id === id);
+          if (!existing) return;
+          try {
+            await routeIssuesCollection.doc(id).set({ [field]: el.value }, { merge: true });
+            existing[field] = el.value;
+            try { await syncRouteIssueToGoogleSheet(existing); } catch (_) {}
+            showToast("Đã cập nhật tồn tại trên tuyến.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không cập nhật được tồn tại.");
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ri-add-photo]").forEach(inp => {
+        inp.addEventListener("change", async () => {
+          const id = inp.dataset.riAddPhoto;
+          const files = Array.from(inp.files || []);
+          if (!files.length) return;
+          const existing = routeIssues.find(x => x.id === id);
+          
+          inp.disabled = true;
+          try {
+            const riFolderId = extractDriveFolderId(settings.routeIssuePhotoFolderId);
+            const snap = await routeIssuesCollection.doc(id).get();
+            const fresh = snap.exists ? snap.data() : existing;
+            let uploaded = [];
+            let savedFolderName = fresh?.savedToDriveFolder || "";
+            if (riFolderId) {
+              const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
+              const datePart = formatDateVN(fresh?.date || localDateISO()).replace(/\//g, "-");
+              const folderName = [cleanPart(fresh?.km || "Chua_ro_KM"), datePart].filter(Boolean).join("_");
+              const base64Files = await Promise.all(files.map(async f => ({
+                base64Data: await readFileAsBase64(f),
+                mimeType: f.type || "image/jpeg",
+                fileName: f.name || "photo.jpg"
+              })));
+              const res = await callAppsScriptJson({
+                action: "saveMaintenancePhoto",
+                folderId: riFolderId,
+                folderName,
+                km: cleanPart(fresh?.km || ""),
+                date: datePart,
+                base64Files
+              });
+              savedFolderName = res.folderName || folderName;
+              uploaded = (res.fileIds || []).map((fid, i) => ({
+                photoUrl: (res.photoUrls && res.photoUrls[i]) || `https://drive.google.com/thumbnail?id=${fid}&sz=w1600`,
+                photoPublicId: fid,
+                deleteToken: fid
+              }));
+            } else {
+              uploaded = await Promise.all(files.map(f => uploadIncidentImage(f)));
+            }
+            const mergedUrls = [...getItemPhotoUrls(fresh), ...uploaded.map(u => u.photoUrl)];
+            const mergedIds = [...(Array.isArray(fresh?.photoPublicIds) ? fresh.photoPublicIds : []), ...uploaded.map(u => u.photoPublicId)];
+            const mergedTokens = [...(Array.isArray(fresh?.photoDeleteTokens) ? fresh.photoDeleteTokens : []), ...uploaded.map(u => u.deleteToken || "")];
+            await routeIssuesCollection.doc(id).set({
+              photoUrl: mergedUrls[0] || "",
+              photoUrls: mergedUrls,
+              photoPublicIds: mergedIds,
+              photoDeleteTokens: mergedTokens,
+              savedToDriveFolder: savedFolderName
+            }, { merge: true });
+            if (existing) {
+              existing.photoUrl = mergedUrls[0] || "";
+              existing.photoUrls = mergedUrls;
+              existing.photoPublicIds = mergedIds;
+              existing.photoDeleteTokens = mergedTokens;
+              existing.savedToDriveFolder = savedFolderName;
+              renderRouteIssues();
+            }
+            showToast(`Đã thêm ${uploaded.length} ảnh.`);
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không tải được ảnh: " + (err.message || "Lỗi"));
+          } finally {
+            inp.disabled = false;
+            inp.value = "";
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ri-del-photo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.riDelPhoto;
+          const idx = Number(btn.dataset.photoIdx);
+          const existing = routeIssues.find(x => x.id === id);
+          if (!existing) return;
+          const urls = getItemPhotoUrls(existing);
+          const ids = Array.isArray(existing.photoPublicIds) ? [...existing.photoPublicIds] : [];
+          const tokens = Array.isArray(existing.photoDeleteTokens) ? [...existing.photoDeleteTokens] : [];
+          const idToDelete = extractDriveFileId(ids[idx], urls[idx]);
+          urls.splice(idx, 1);
+          if (idx < ids.length) ids.splice(idx, 1);
+          if (idx < tokens.length) tokens.splice(idx, 1);
+          try {
+            if (idToDelete) await deleteFromDriveByIds([idToDelete]);
+            await routeIssuesCollection.doc(id).set({
+              photoUrl: urls[0] || "",
+              photoUrls: urls,
+              photoPublicIds: ids,
+              photoDeleteTokens: tokens
+            }, { merge: true });
+            existing.photoUrl = urls[0] || "";
+            existing.photoUrls = urls;
+            existing.photoPublicIds = ids;
+            existing.photoDeleteTokens = tokens;
+            renderRouteIssues();
+            showToast("Đã xóa ảnh.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được ảnh.");
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ri-done]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.riDone;
+          const item = routeIssues.find(x => x.id === id);
+          if (!item) return;
+          btn.disabled = true;
+          try {
+            const resolvedAt = new Date().toISOString();
+            await routeIssuesCollection.doc(id).set({ state: "done", resolvedAt }, { merge: true });
+            item.state = "done";
+            item.resolvedAt = resolvedAt;
+            renderRouteIssues();
+            showToast("Đã đánh dấu hoàn thành khắc phục tồn tại.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không cập nhật được trạng thái.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ri-save-photo]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const item = routeIssues.find(x => x.id === btn.dataset.riSavePhoto);
+          if (!item) return;
+          btn.disabled = true;
+          const prevText = btn.textContent;
+          btn.textContent = "Đang xuất...";
+          try {
+            const riFolderId = extractDriveFolderId(settings.routeIssuePhotoFolderId);
+            if (riFolderId) {
+              const urls = getItemPhotoUrls(item);
+              const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
+              const datePart = formatDateVN(item.date || "").replace(/\//g, "-");
+              const folderName = [cleanPart(item.km || "Chua_ro_KM"), datePart].filter(Boolean).join("_");
+              const ids = Array.isArray(item.photoPublicIds) ? item.photoPublicIds : (item.photoPublicId ? [item.photoPublicId] : []);
+              const driveIds = urls.map((u, idx) => extractDriveFileId(ids[idx], u));
+              const pushed = await sendToGoogleSheet({
+                action: "saveMaintenancePhoto",
+                folderId: riFolderId,
+                folderName,
+                km: cleanPart(item.km || ""),
+                route: String(item.route || "").trim(),
+                date: datePart,
+                photoUrl: urls[0],
+                photoUrls: urls,
+                photoIds: driveIds
+              });
+              if (!pushed) throw new Error("Không đẩy được ảnh tồn tại lên Google Drive.");
+              await deleteFromDriveByIds(driveIds);
+              await routeIssuesCollection.doc(item.id).set({
+                photoUrl: "",
+                photoUrls: [],
+                photoPublicId: "",
+                photoPublicIds: [],
+                photoDeleteTokens: []
+              }, { merge: true });
+              item.photoUrl = "";
+              item.photoUrls = [];
+              item.photoPublicIds = [];
+              item.photoDeleteTokens = [];
+              renderRouteIssues();
+              showToast(`Đã lưu ${urls.length} ảnh vào thư mục "${folderName}" trên Google Drive và xóa ảnh tạm.`);
+            } else {
+              await saveAndPurgeEventPhotos({ ...item, type: "TonTai" }, { collectionRef: routeIssuesCollection, noFolder: true });
+            }
+          } catch (err) {
+            if (err && err.name === "AbortError") showToast("Đã hủy xuất ảnh.");
+            else {
+              console.error(err);
+              showConnectionError("Lỗi xuất ảnh: " + (err?.message || "Không xác định"));
+            }
+          } finally {
+            if (btn.isConnected) {
+              btn.disabled = false;
+              btn.textContent = prevText;
+            }
+          }
+        });
+      });
+
+      list.querySelectorAll("[data-ri-del]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.riDel;
+          btn.disabled = true;
+          try {
+            const targetItem = routeIssues.find(x => x.id === id);
+            if (targetItem) {
+              const targetIds = getItemPhotoUrls(targetItem).map((u, idx) => extractDriveFileId((targetItem.photoPublicIds || [])[idx], u)).filter(Boolean);
+              if (targetIds.length) await deleteFromDriveByIds(targetIds);
+            }
+            await routeIssuesCollection.doc(id).delete();
+            openRouteIssueIds.delete(id);
+            showToast("Đã xóa tồn tại trên tuyến.");
+          } catch (err) {
+            console.error(err);
+            showConnectionError("Không xóa được tồn tại trên tuyến.");
+          } finally {
+            btn.disabled = false;
+          }
+        });
+      });
+    }
+
     function renderAll() {
       renderDashboard();
       renderActive();
@@ -3323,6 +3892,7 @@ async function cancelIncident(record, button = null) {
       renderEquipment();
       renderMaintenance();
       renderFieldReports();
+      renderRouteIssues();
     }
 
     function navigate(page) {
@@ -3349,6 +3919,7 @@ async function cancelIncident(record, button = null) {
       if (page === "maintenance") {
         document.getElementById("mt-main-view").hidden = false;
         document.getElementById("mt-field-report-view").hidden = true;
+        document.getElementById("mt-route-issues-view").hidden = true;
       }
       document.getElementById("sidebar")?.classList.remove("open");
       document.getElementById("sidebar-backdrop")?.classList.remove("show");
@@ -3361,6 +3932,7 @@ async function cancelIncident(record, button = null) {
       if (unsubscribeDeviceLogs) unsubscribeDeviceLogs();
       if (unsubscribeMaintenanceLogs) unsubscribeMaintenanceLogs();
       if (unsubscribeFieldReports) unsubscribeFieldReports();
+      if (unsubscribeRouteIssues) unsubscribeRouteIssues();
       if (unsubscribeSettings) unsubscribeSettings();
 
       unsubscribeIncidents = incidentsCollection.onSnapshot(snapshot => {
@@ -3398,6 +3970,11 @@ async function cancelIncident(record, button = null) {
         renderFieldReports();
       }, error => console.error("Firestore fieldReports:", error));
 
+      unsubscribeRouteIssues = routeIssuesCollection.onSnapshot(snapshot => {
+        routeIssues = snapshot.docs.map(doc => ({ ...doc.data(), id: doc.id }));
+        renderRouteIssues();
+      }, error => console.error("Firestore routeIssues:", error));
+
       unsubscribeSettings = settingsDocument.onSnapshot(async snapshot => {
         if (!snapshot.exists) {
           try {
@@ -3422,7 +3999,12 @@ async function cancelIncident(record, button = null) {
           deviceHandlers:Array.isArray(data.deviceHandlers) ? data.deviceHandlers : [],
           deviceUnits:Array.isArray(data.deviceUnits) ? data.deviceUnits : [],
           maintenanceUnits:Array.isArray(data.maintenanceUnits) ? data.maintenanceUnits : [],
-          sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : ""
+          inspectionUnits:Array.isArray(data.inspectionUnits) ? data.inspectionUnits : [],
+          sheetWebhookUrl:typeof data.sheetWebhookUrl === "string" ? data.sheetWebhookUrl : "",
+          routeIssueSheetUrl:typeof data.routeIssueSheetUrl === "string" ? data.routeIssueSheetUrl : "",
+          tempPhotoFolderId:typeof data.tempPhotoFolderId === "string" && data.tempPhotoFolderId ? data.tempPhotoFolderId : DEFAULT_SETTINGS.tempPhotoFolderId,
+          maintenancePhotoFolderId:typeof data.maintenancePhotoFolderId === "string" && data.maintenancePhotoFolderId ? data.maintenancePhotoFolderId : DEFAULT_SETTINGS.maintenancePhotoFolderId,
+          routeIssuePhotoFolderId:typeof data.routeIssuePhotoFolderId === "string" ? data.routeIssuePhotoFolderId : ""
         };
 
         refreshFormOptions();
@@ -3568,9 +4150,141 @@ async function cancelIncident(record, button = null) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
+    document.getElementById("open-route-issues-btn").addEventListener("click", () => {
+      document.getElementById("mt-main-view").hidden = true;
+      document.getElementById("mt-field-report-view").hidden = true;
+      document.getElementById("mt-route-issues-view").hidden = false;
+      renderRouteIssues();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    document.getElementById("close-route-issues-btn").addEventListener("click", () => {
+      document.getElementById("mt-route-issues-view").hidden = true;
+      document.getElementById("mt-main-view").hidden = false;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
     document.getElementById("fr-search").addEventListener("input", renderFieldReports);
-    document.getElementById("fr-status-filter").addEventListener("change", renderFieldReports);
     document.getElementById("fr-date").value = localDateISO();
+    document.getElementById("ri-date").value = localDateISO();
+    document.getElementById("ri-search").addEventListener("input", renderRouteIssues);
+
+    document.querySelectorAll("[data-ri-tab]").forEach(btn => {
+      btn.addEventListener("click", () => setRouteIssueTab(btn.dataset.riTab));
+    });
+
+    document.getElementById("ri-photos").addEventListener("change", event => {
+      const files = Array.from(event.target.files || []);
+      for (const file of files) {
+        if (!file.type || !file.type.startsWith("image/")) continue;
+        if (file.size > 8 * 1024 * 1024) {
+          showToast(`Ảnh "${file.name}" vượt quá 8 MB, đã bỏ qua.`);
+          continue;
+        }
+        pendingRouteIssuePhotos.push({ file, previewUrl: URL.createObjectURL(file) });
+      }
+      event.target.value = "";
+      renderPendingRouteIssuePhotos();
+    });
+
+    document.getElementById("route-issue-form").addEventListener("reset", () => {
+      pendingRouteIssuePhotos.forEach(p => { if (p.previewUrl) URL.revokeObjectURL(p.previewUrl); });
+      pendingRouteIssuePhotos = [];
+      renderPendingRouteIssuePhotos();
+    });
+
+    document.getElementById("route-issue-form").addEventListener("submit", async event => {
+      event.preventDefault();
+      if (!currentUser) { showToast("Hãy đăng nhập trước."); return; }
+      const form = event.currentTarget;
+      const btn = document.getElementById("ri-submit-btn");
+      const data = new FormData(form);
+      const photoFiles = pendingRouteIssuePhotos.map(p => p.file);
+
+      btn.disabled = true;
+      btn.textContent = photoFiles.length ? "Đang tải ảnh..." : "Đang lưu...";
+      try {
+        const kmVal = String(data.get("km") || "").trim();
+        const dateVal = data.get("date") || localDateISO();
+        const riFolderId = extractDriveFolderId(settings.routeIssuePhotoFolderId);
+        let photoUrls = [];
+        let photoPublicIds = [];
+        let photoDeleteTokens = [];
+        let savedToDriveFolder = "";
+        if (photoFiles.length) {
+          if (riFolderId) {
+            const cleanPart = v => String(v || "").trim().replace(/[\\/:*?"<>|]/g, "-");
+            const datePart = formatDateVN(dateVal).replace(/\//g, "-");
+            const folderName = [cleanPart(kmVal || "Chua_ro_KM"), datePart].filter(Boolean).join("_");
+            const base64Files = await Promise.all(photoFiles.map(async f => ({
+              base64Data: await readFileAsBase64(f),
+              mimeType: f.type || "image/jpeg",
+              fileName: f.name || "photo.jpg"
+            })));
+            const driveRes = await callAppsScriptJson({
+              action: "saveMaintenancePhoto",
+              folderId: riFolderId,
+              folderName,
+              km: cleanPart(kmVal),
+              route: activeRouteIssueTab,
+              date: datePart,
+              base64Files
+            });
+            savedToDriveFolder = driveRes.folderName || folderName;
+            photoPublicIds = driveRes.fileIds || [];
+            photoDeleteTokens = [...photoPublicIds];
+            photoUrls = (driveRes.photoUrls && driveRes.photoUrls.length)
+              ? driveRes.photoUrls
+              : photoPublicIds.map(fid => `https://drive.google.com/thumbnail?id=${fid}&sz=w1600`);
+          } else {
+            const uploaded = await Promise.all(photoFiles.map(f => uploadIncidentImage(f)));
+            photoUrls = uploaded.map(u => u.photoUrl);
+            photoPublicIds = uploaded.map(u => u.photoPublicId);
+            photoDeleteTokens = uploaded.map(u => u.deleteToken || "");
+          }
+        }
+        const record = {
+          id: `RI-${Date.now().toString().slice(-8)}`,
+          route: activeRouteIssueTab,
+          km: kmVal,
+          issueType: String(data.get("issueType") || "").trim(),
+          direction: String(data.get("direction") || "").trim(),
+          date: dateVal,
+          content: String(data.get("content") || "").trim(),
+          note: String(data.get("note") || "").trim(),
+          state: "done",
+          savedToDriveFolder,
+          photoUrl: photoUrls[0] || "",
+          photoUrls,
+          photoPublicIds,
+          photoDeleteTokens,
+          createdAt: new Date().toISOString(),
+          createdBy: currentUser.uid
+        };
+        await routeIssuesCollection.doc(record.id).set(record);
+        let sheetSyncMsg = "";
+        try {
+          const syncRes = await syncRouteIssueToGoogleSheet(record);
+          if (syncRes && syncRes.skipped) {
+            sheetSyncMsg = " (Chưa cài đường dẫn file Sheet Tồn tại trong Cài đặt)";
+          } else if (syncRes && syncRes.ok) {
+            sheetSyncMsg = ` và đã ghi vào sheet ${syncRes.sheet}`;
+          }
+        } catch (syncErr) {
+          console.error(syncErr);
+          showConnectionError("Đã lưu trên web nhưng chưa ghi được vào Google Sheet Tồn tại: " + (syncErr.message || "Lỗi"));
+        }
+        form.reset();
+        document.getElementById("ri-date").value = localDateISO();
+        showToast(`Đã lưu tồn tại Tuyến ${activeRouteIssueTab}${sheetSyncMsg}.`);
+      } catch (err) {
+        console.error(err);
+        showConnectionError("Lỗi lưu tồn tại: " + (err.message || "Không xác định"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Lưu Tồn tại";
+      }
+    });
 
     document.getElementById("field-report-form").addEventListener("submit", async event => {
       event.preventDefault();
@@ -3582,8 +4296,6 @@ async function cancelIncident(record, button = null) {
       btn.disabled = true;
       btn.textContent = "Đang lưu...";
       try {
-        const state = data.get("state") || "progress";
-        const isDone = state === "done";
         const record = {
           id: `FR-${Date.now().toString().slice(-8)}`,
           route: data.get("route"),
@@ -3594,8 +4306,8 @@ async function cancelIncident(record, button = null) {
           workItem: String(data.get("workItem") || "").trim(),
           unit: String(data.get("unit") || "").trim(),
           inspector: String(data.get("inspector") || "").trim(),
-          state,
-          status: data.get("status") || "Đạt yêu cầu",
+          state: "progress",
+          status: "",
           notes: String(data.get("notes") || "").trim(),
           photoUrl: "",
           photoUrls: [],
@@ -3613,11 +4325,11 @@ async function cancelIncident(record, button = null) {
           startDate: record.date,
           startTime: record.time,
           unit: record.unit,
-          state: isDone ? "done" : "progress",
-          endDate: isDone ? record.date : "",
-          endTime: isDone ? record.time : "",
+          state: "progress",
+          endDate: "",
+          endTime: "",
           content: record.notes,
-          note: [record.status, record.inspector ? `Kiểm tra: ${record.inspector}` : ""].filter(Boolean).join(" · "),
+          note: record.inspector ? `Đơn vị kiểm tra: ${record.inspector}` : "",
           photoUrl: "",
           photoUrls: [],
           photoPublicIds: [],
